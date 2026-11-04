@@ -173,10 +173,7 @@ local function on_ghost_entity_created(event)
 
     script.register_on_object_destroyed(entity)
 
-    ---@type uint32?
-    local player_index = event.player_index
-
-    FrameworkGhostManager:registerGhost(entity, player_index)
+    FrameworkGhostManager:registerGhost(entity, event.player_index)
 end
 
 ---@param event EventData.on_post_entity_died

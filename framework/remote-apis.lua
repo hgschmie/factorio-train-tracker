@@ -39,7 +39,7 @@ local RemoteApis = {
 }
 
 local RemoteApis_mt = {
-    __index = function(_, stage)
+    __index = function(_, _stage)
         return function() end
     end
 }

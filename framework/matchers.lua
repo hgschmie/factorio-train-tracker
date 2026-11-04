@@ -59,7 +59,7 @@ local Matchers = {
 --- Creates a matcher function for an event.
 ---
 ---@param values string|string[] One or more values to match.
----@param extract_function framework.event_matcher.MatchEventFunction
+---@param extract_function framework.event_matcher.MatchEventFunction|framework.event_matcher.ExtractEventFunction
 ---@param invert boolean? - Invert the matching condition. `false` if omitted.
 ---@return framework.event_matcher.MatchEventFunction
 function Matchers:createEventMatcherFunction(values, extract_function, invert)

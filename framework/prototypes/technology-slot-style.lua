@@ -13,8 +13,8 @@ assert(styles)
 
 ---@param name string
 ---@param y number
----@param level_color Color
----@param level_range_color Color
+---@param level_color data.Color
+---@param level_range_color data.Color
 local function build_technology_slot(name, y, level_color, level_range_color)
     styles['flib_technology_slot_' .. name] = {
         type = 'button_style',
@@ -181,7 +181,7 @@ styles.flib_technology_slot_ingredient = {
 styles.flib_technology_slot_progressbar = {
     type = 'progressbar_style',
     bar = { position = { 305, 39 }, corner_size = 4 },
-    bar_shadow = {
+    bar_background = {
         base = { position = { 296, 39 }, corner_size = 4 },
         shadow = {
             left = { position = { 456, 152 }, size = { 16, 1 } },
@@ -192,4 +192,4 @@ styles.flib_technology_slot_progressbar = {
     bar_width = 4,
     color = { g = 1 },
     width = 72,
-}
+} --[[@as data.ProgressBarStyleSpecification]]

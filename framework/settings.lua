@@ -43,7 +43,7 @@ local settings_table = {
         get_values = function(self) return self.values end,
         init_values = function(self)
             self.values = {}
-            return self.values
+            return self.values --[[@as table<string, FrameworkSettingValue?> ]]
         end,
         clear = function(self) self.values = nil end,
     },
@@ -69,17 +69,15 @@ local settings_table = {
         end,
         get_values = function(self, player_index)
             local index = player_index or 'default'
-            ---@cast self.values table<uint32|string, table<string, FrameworkSettingValue?>>
+            ---@cast self.values -?
             return self.values[index]
         end,
         init_values = function(self, player_index)
             local index = player_index or 'default'
-            ---@cast self.values table<uint32|string, table<string, FrameworkSettingValue?>>
             self.values[index] = {}
             return self.values[index]
         end,
         clear = function(self, player_index)
-            ---@cast self.values table<uint32|string, table<string, FrameworkSettingValue?>>
             if player_index then
                 self.values[player_index] = {}
             else

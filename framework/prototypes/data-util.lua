@@ -10,7 +10,7 @@ local sprites = require('stdlib.data.modules.sprites')
 
 
 ---@class framework.prototypes.data_util
----@field EMPTY_LED_LIGHT_OFFSETS  Vector[]
+---@field EMPTY_LED_LIGHT_OFFSETS  data.Vector[]
 ---@field EMPTY_ENTITY_FLAGS data.EntityPrototypeFlags
 local FrameworkDataUtil = {
     EMPTY_LED_LIGHT_OFFSETS = { { 0, 0 }, { 0, 0 }, { 0, 0 }, { 0, 0 } },
@@ -51,6 +51,7 @@ function FrameworkDataUtil.copy_entity_prototype(prototype, new_name, make_invis
         error('Invalid prototype: prototypes must have name and type properties.')
     end
 
+    ---@type data.EntityPrototype
     local p = util.copy(prototype)
     p.name = new_name
 
@@ -61,7 +62,7 @@ function FrameworkDataUtil.copy_entity_prototype(prototype, new_name, make_invis
 
     if not make_invisible then return p end
 
-    ---@diagnostic disable: inject-field, undefined-field
+    ---@diagnostic disable: inject-field, undefined-field, unnecessary-if
     -- CombinatorPrototype
     if p.sprites then p.sprites = util.empty_sprite() end
     if p.activity_led_light_offsets then p.activity_led_light_offsets = FrameworkDataUtil.EMPTY_LED_LIGHT_OFFSETS end
@@ -70,7 +71,7 @@ function FrameworkDataUtil.copy_entity_prototype(prototype, new_name, make_invis
 
     -- ConstantCombinatorPrototype
     if p.circuit_wire_connection_points then p.circuit_wire_connection_points = sprites.empty_connection_points(4) end
----@diagnostic disable-next-line: undefined-global
+    ---@diagnostic disable-next-line: undefined-global
     if p.circuit_wire_max_distance then p.circuit_wire_max_distance = default_circuit_wire_max_distance end
     if p.draw_copper_wires then p.draw_copper_wires = false end
 
@@ -82,7 +83,7 @@ function FrameworkDataUtil.copy_entity_prototype(prototype, new_name, make_invis
     -- EntityWithHealthPrototype
     if p.max_health then p.max_health = 1 end
 
-    ---@diagnostic enable: inject-field, undefined-field
+    ---@diagnostic enable: inject-field, undefined-field, unnecessary-if
 
     p.collision_box = nil
     p.collision_mask = collision_mask_util.new_mask()
@@ -108,12 +109,11 @@ function FrameworkDataUtil.copy_other_prototype(prototype, new_name)
         error('Invalid prototype: prototypes must have name and type properties.')
     end
 
-    local p = util.copy(prototype) --[[ @as ItemPrototype ]]
+    local p = util.copy(prototype) --[[@as data.ItemPrototype ]]
     p.name = new_name
     if p.place_result then p.place_result = new_name end
-    ---@diagnostic disable: inject-field, undefined-field
+    ---@diagnostic disable-next-line: inject-field, undefined-field, unnecessary-if
     if p.result then p.result = new_name end
-    ---@diagnostic enable: inject-field, undefined-field
     return p
 end
 

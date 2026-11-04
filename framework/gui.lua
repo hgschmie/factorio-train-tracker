@@ -106,7 +106,6 @@ function FrameworkGui:registerHandlers(gui_element, extras)
     if not extras.handler then return end
 
     local handlers = extras.handler
-    ---@cast handlers -?
     local handler_name = gui_element.name
 
     for event, handler in pairs(handlers) do

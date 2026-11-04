@@ -53,7 +53,7 @@
 ----------------------------------------------------------------------------------------------------
 
 ---@alias ff2.ModSettings table<FrameworkSettings.name, FrameworkSettingsGroup>
----@alias FrameworkSettingsStorage table<string, FrameworkSettingValue?>
+---@alias FrameworkSettingsStorage table<integer, FrameworkSettingValue?>
 
 ---@class FrameworkSettingsProvider
 ---@field values FrameworkSettingsStorage?
