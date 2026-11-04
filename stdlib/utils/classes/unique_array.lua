@@ -97,7 +97,11 @@ end
 ---@param ... unique_array|string|string[] strings to initialize the unique array with
 ---@return unique_array array
 function M.new(...)
-    return create_class {}:add(type((...)) == 'table' and (...) or { ... })
+    local array = create_class {}
+    ---@cast array unique_array
+    local values = type((...)) == 'table' and (...) or { ... }
+    ---@cast values unique_array|string|string[]
+    return array:add(values)
 end
 
 --- Add a string to the array if it doesn't exist in the array.
@@ -315,11 +319,20 @@ local function from_dictionary(dict)
         i = i + 1
         array[i] = k
     end
-    return create_class(array)
+    local result = create_class(array)
+    ---@cast result unique_array
+    return result
 end
 
 --- These functions are available when requiring this class.
 -- @table exports
+---@class UniqueArrayLibrary
+---@field new fun(...: unique_array|string|string[]): unique_array
+---@field set fun(tab: string[]): unique_array
+---@field dictionary fun(array: unique_array, func?: function, ...: any): table<any, any>
+---@field from_dictionary fun(dict: table<string, any>): unique_array
+---@overload fun(...: unique_array|string|string[]): unique_array
+---@type UniqueArrayLibrary
 local exports = {
     new = M.new, -- @{unique_array.new}
     set = create_class, -- set the class on an existing table

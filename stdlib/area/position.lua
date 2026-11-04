@@ -1,7 +1,27 @@
 --- Tools for working with `<x,y>` coordinates.
----@class PositionLibrary : Position
+-- @module Area.Position
+-- @usage local Position = require('stdlib.area/position')
+-- @see Area
+-- @see Position
+-- @see defines.direction
+---@class PositionLibrary
+---@overload fun(pos: MapPosition|Vector): Position
+---@overload fun(x?: number, y?: number): Position
 local Position = { __class = 'Position', __index = require('stdlib.core') }
-setmetatable(Position, Position)
+setmetatable(Position --[[@as table]], Position --[[@as table]])
+
+---@class PositionMetatable: PositionLibrary
+---@field x number
+---@field y number
+---@operator add(MapPosition|Vector|number): Position
+---@operator sub(MapPosition|Vector|number): Position
+---@operator mul(MapPosition|Vector|number): Position
+---@operator div(MapPosition|Vector|number): Position
+---@operator mod(MapPosition|Vector|number): Position
+---@operator unm: Position
+---@operator len: number
+
+---@alias Position MapPosition.struct & PositionMetatable
 
 package.loaded['__' .. script.mod_name .. '__/' .. (...):gsub('%.', '/') .. '.lua'] = Position
 
@@ -25,6 +45,7 @@ local metatable
 --- Constructor Methods
 -- @section Constructors
 
+---@return Position
 Position.__call = function(_, ...)
     local type = type((...))
     if type == 'table' then
@@ -41,11 +62,11 @@ Position.__call = function(_, ...)
     end
 end
 
----@param x number?
----@param y number?
+---@param x number
+---@param y number
 ---@return Position
 local function new(x, y)
-    return setmetatable({ x = x, y = y }, metatable)
+    return setmetatable({ x = x, y = y }, metatable) --[[@as Position]]
 end
 
 --- Returns a correctly formated position object.
@@ -65,17 +86,22 @@ function Position.construct(...)
     return new(args[1] or 0, args[2] or args[1] or 0)
 end
 
+---@param x number
+---@param y number
+---@return Position
 function Position.construct_xy(x, y)
     return new(x, y)
 end
 
 --- Update a position in place without returning a new position.
----@param pos MapPosition
+---@generic T: MapPosition.struct
+---@param pos T
 ---@param x number
 ---@param y number
----@return MapPosition position the passed position updated.
+---@return T position the passed position updated.
 function Position.update(pos, x, y)
-    pos.x, pos.y = x, y
+    local position = pos --[[@as MapPosition.struct]]
+    position.x, position.y = x, y
     return pos
 end
 
@@ -84,7 +110,7 @@ end
 ---@param pos MapPosition the position to set the metatable onto
 ---@return Position position the position with metatable attached
 function Position.load(pos)
-    return setmetatable(pos, metatable)
+    return setmetatable(pos, metatable) --[[@as Position]]
 end
 
 --- Converts a position string to a position.
@@ -124,7 +150,7 @@ end
 
 --- Addition of two positions.
 ---@param pos1 MapPosition
----@param ... MapPosition|number position or x, y values.
+---@param ... MapPosition|Vector|number position or x, y values.
 ---@return Position position pos1 with pos2 added
 function Position.add(pos1, ...)
     pos1 = Position(pos1)
@@ -134,7 +160,7 @@ end
 
 --- Subtraction of two positions..
 ---@param pos1 MapPosition
----@param ... MapPosition|number position or x, y values
+---@param ... MapPosition|Vector|number position or x, y values
 ---@return Position position pos1 with pos2 subtracted
 function Position.subtract(pos1, ...)
     pos1 = Position(pos1)
@@ -144,7 +170,7 @@ end
 
 --- Multiplication of two positions.
 ---@param pos1 MapPosition
----@param ... MapPosition|number position or x, y values
+---@param ... MapPosition|Vector|number position or x, y values
 ---@return Position position pos1 multiplied by pos2
 function Position.multiply(pos1, ...)
     pos1 = Position(pos1)
@@ -154,7 +180,7 @@ end
 
 --- Division of two positions.
 ---@param pos1 MapPosition
----@param ... MapPosition|number position or x, y values
+---@param ... MapPosition|Vector|number position or x, y values
 ---@return Position position pos1 divided by pos2
 function Position.divide(pos1, ...)
     pos1 = Position(pos1)
@@ -164,7 +190,7 @@ end
 
 --- Modulo of two positions.
 ---@param pos1 MapPosition
----@param ... MapPosition|number position or x, y values
+---@param ... MapPosition|Vector|number position or x, y values
 ---@return Position position pos1 modulo pos2
 function Position.mod(pos1, ...)
     pos1 = Position(pos1)
@@ -235,14 +261,15 @@ end
 
 --- Stores the position for recall later, not deterministic.
 -- Only the last position stored is saved.
----@param pos MapPosition
+---@param pos Position
+---@return Position position the stored position
 function Position.store(pos)
     rawset(getmetatable(pos), '_saved', pos)
     return pos
 end
 
 --- Recalls the stored position.
----@param pos MapPosition
+---@param pos Position
 ---@return Position position the stored position
 function Position.recall(pos)
     return rawget(getmetatable(pos), '_saved')
@@ -277,8 +304,8 @@ function Position.floor(pos)
 end
 
 ---@param pos MapPosition
----@return integer x
----@return integer y
+---@return number x
+---@return number y
 local function pos_center(pos)
     local x, y
     local ceil_x = ceil(pos.x)
@@ -352,6 +379,7 @@ end
 ---  Trim the position to a length.
 ---@param pos MapPosition
 ---@param max_len number
+---@return Position position the trimmed position
 function Position.trim(pos, max_len)
     local s = max_len * max_len / (pos.x * pos.x + pos.y * pos.y)
     s = (s > 1 and 1) or sqrt(s)
@@ -484,14 +512,20 @@ function Position.max_xy(...)
 end
 
 --- The intersection of 4 positions.
----@return Position position a new position
+---@generic T: MapPosition.struct
+---@param pos1_start T
+---@param pos1_end MapPosition.struct
+---@param pos2_start MapPosition.struct
+---@param pos2_end MapPosition.struct
+---@return Position|T position a new position, or pos1_start when no finite intersection exists
 function Position.intersection(pos1_start, pos1_end, pos2_start, pos2_end)
-    local d = (pos1_start.x - pos1_end.x) * (pos2_start.y - pos2_end.y) - (pos1_start.y - pos1_end.y) *
+    local start1 = pos1_start --[[@as MapPosition.struct]]
+    local d = (start1.x - pos1_end.x) * (pos2_start.y - pos2_end.y) - (start1.y - pos1_end.y) *
         (pos2_start.x - pos2_end.x)
-    local a = pos1_start.x * pos1_end.y - pos1_start.y * pos1_end.x
+    local a = start1.x * pos1_end.y - start1.y * pos1_end.x
     local b = pos2_start.x * pos2_end.y - pos2_start.y * pos2_end.x
-    local x = (a * (pos2_start.x - pos2_end.x) - (pos1_start.x - pos1_end.x) * b) / d
-    local y = (a * (pos2_start.y - pos2_end.y) - (pos1_start.y - pos1_end.y) * b) / d
+    local x = (a * (pos2_start.x - pos2_end.x) - (start1.x - pos1_end.x) * b) / d
+    local y = (a * (pos2_start.y - pos2_end.y) - (start1.y - pos1_end.y) * b) / d
     return is_number(x) and is_number(y) and new(x, y) or pos1_start
 end
 
@@ -499,66 +533,82 @@ end
 -- @section Mutate Methods
 
 --- Normalizes a position by rounding it to 2 decimal places.
----@param pos MapPosition
----@return Position position the normalized position, mutated in place
+---@generic T: MapPosition.struct
+---@param pos T
+---@return T position the normalized position, mutated in place
 function Position.normalized(pos)
-    pos.x, pos.y = round_to(pos.x, 2), round_to(pos.y, 2)
+    local position = pos --[[@as MapPosition.struct]]
+    position.x, position.y = round_to(position.x, 2), round_to(position.y, 2)
     return pos
 end
 
 --- Abs x, y values
----@param pos MapPosition
----@return Position position the absolute position, mutated in place
+---@generic T: MapPosition.struct
+---@param pos T
+---@return T position the absolute position, mutated in place
 function Position.absed(pos)
-    pos.x, pos.y = abs(pos.x), abs(pos.y)
+    local position = pos --[[@as MapPosition.struct]]
+    position.x, position.y = abs(position.x), abs(position.y)
     return pos
 end
 
 --- Ceil x, y values in place.
----@param pos MapPosition
----@return Position position the ceiled position, mutated in place
+---@generic T: MapPosition.struct
+---@param pos T
+---@return T position the ceiled position, mutated in place
 function Position.ceiled(pos)
-    pos.x, pos.y = ceil(pos.x), ceil(pos.y)
+    local position = pos --[[@as MapPosition.struct]]
+    position.x, position.y = ceil(position.x), ceil(position.y)
     return pos
 end
 
 --- Floor x, y values.
----@param pos MapPosition
----@return Position position the floored position, mutated in place
+---@generic T: MapPosition.struct
+---@param pos T
+---@return T position the floored position, mutated in place
 function Position.floored(pos)
-    pos.x, pos.y = floor(pos.x), floor(pos.y)
+    local position = pos --[[@as MapPosition.struct]]
+    position.x, position.y = floor(position.x), floor(position.y)
     return pos
 end
 
 --- The center position of the tile where the given position resides.
----@param pos MapPosition
----@return Position position the centered position, mutated in place
+---@generic T: MapPosition.struct
+---@param pos T
+---@return T position the centered position, mutated in place
 function Position.centered(pos)
-    pos.x, pos.y = pos_center(pos)
+    local position = pos --[[@as MapPosition.struct]]
+    position.x, position.y = pos_center(position)
     return pos
 end
 
 --- Rounds a positions points to the closest integer.
----@param pos MapPosition
----@return Position position the rounded position, mutated in place
+---@generic T: MapPosition.struct
+---@param pos T
+---@return T position the rounded position, mutated in place
 function Position.rounded(pos)
-    pos.x, pos.y = round(pos.x), round(pos.y)
+    local position = pos --[[@as MapPosition.struct]]
+    position.x, position.y = round(position.x), round(position.y)
     return pos
 end
 
 --- Swap the x and y coordinates.
----@param pos MapPosition
----@return Position position the swapped position, mutated in place
+---@generic T: MapPosition.struct
+---@param pos T
+---@return T position the swapped position, mutated in place
 function Position.swapped(pos)
-    pos.x, pos.y = pos.y, pos.x
+    local position = pos --[[@as MapPosition.struct]]
+    position.x, position.y = position.y, position.x
     return pos
 end
 
 --- Flip the signs of the position.
----@param pos MapPosition
----@return Position position the flipped position, mutated in place
+---@generic T: MapPosition.struct
+---@param pos T
+---@return T position the flipped position, mutated in place
 function Position.flipped(pos)
-    pos.x, pos.y = -pos.x, -pos.y
+    local position = pos --[[@as MapPosition.struct]]
+    position.x, position.y = -position.x, -position.y
     return pos
 end
 
@@ -577,11 +627,11 @@ end
 
 --- Gets the chunk position of a chunk where the specified position resides.
 ---@param pos MapPosition a position residing somewhere in a chunk
----@return ChunkPosition chunk_position a new chunk position
+---@return ChunkPosition & PositionMetatable chunk_position a new chunk position
 -- @usage local chunk_x = Position.chunk_position(pos).x
 function Position.to_chunk_position(pos)
     local x, y = floor(pos.x / 32), floor(pos.y / 32)
-    return new(x, y) --[[@as ChunkPosition]]
+    return new(x, y) --[[@as ChunkPosition & PositionMetatable]]
 end
 
 --- Area Conversion Methods
@@ -590,7 +640,7 @@ end
 --- Expands a position to a square area.
 ---@param pos MapPosition the position to expand into an area
 ---@param radius number half of the side length of the area
----@return BoundingBox area the area
+---@return Area area the area
 function Position.expand_to_area(pos, radius)
     radius = radius or 1
 
@@ -604,7 +654,7 @@ end
 ---@param pos MapPosition
 ---@param width number
 ---@param height number
----@return BoundingBox
+---@return Area area
 function Position.to_area(pos, width, height)
     width = width or 0
     height = height or width
@@ -617,7 +667,7 @@ end
 
 --- Converts a tile position to the @{BoundingBox|area} of the tile it is in.
 ---@param pos TilePosition the tile position
----@return BoundingBox area the area of the tile
+---@return Area area the area of the tile
 function Position.to_tile_area(pos)
     local x, y = floor(pos.x), floor(pos.y)
     local left_top = { x = x, y = y }
@@ -628,7 +678,7 @@ end
 
 --- Get the chunk area the specified position is in.
 ---@param pos MapPosition
----@return BoundingBox
+---@return Area area
 function Position.to_chunk_area(pos)
     local left_top = { x = floor(pos.x / 32) * 32, y = floor(pos.y / 32) * 32 }
     local right_bottom = { x = left_top.x + 32, y = left_top.y + 32 }
@@ -638,7 +688,7 @@ end
 
 --- Get the chunk area for the specified chunk position.
 ---@param pos ChunkPosition
----@return BoundingBox area the chunk position's area
+---@return Area area the chunk position's area
 function Position.chunk_position_to_chunk_area(pos)
     local left_top = { x = pos.x * 32, y = pos.y * 32 }
     local right_bottom = { left_top.x + 32, left_top.y + 32 }
@@ -894,7 +944,7 @@ end
 ---@param inc_x? number optional increment x by this amount
 ---@param inc_y? number optional increment y by this amount
 ---@param increment_initial? boolean Whether the first use should be incremented
----@return function iterator a function closure that returns a new incremented position
+---@return fun(new_inc_x?: number, new_inc_y?: number): Position iterator a function closure that returns a new incremented position
 function Position.increment(pos, inc_x, inc_y, increment_initial)
     local x, y = pos.x, pos.y
     inc_x, inc_y = inc_x or 0, inc_y or 0
@@ -925,7 +975,6 @@ end
 --- Position tables are returned with these metamethods attached.
 -- Methods that return a position will return a NEW position without modifying the passed positions.
 -- @table Metamethods
----@class Position : MapPosition.struct
 metatable = {
     __class = 'position',
     __index = Position, -- If key is not found, see if there is one availble in the Position module.

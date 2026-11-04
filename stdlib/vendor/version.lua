@@ -54,19 +54,28 @@ local math_max = math.max
 ---@class version
 ---@field [integer] integer
 ---@field strict boolean
+---@field semver fun(self: version, v: string|version): boolean?, string?
 
 ---@class version.range
 ---@field from version
 ---@field to version
 ---@field strict boolean
+---@field matches fun(self: version.range, v: string|version): boolean?, string?
 
 ---@class version.set
 ---@field ok version.range[]
 ---@field nok version.range[]
 ---@field strict boolean
+---@field allowed fun(self: version.set, v1: string|version|version.range, v2?: string|version): version.set?, string?
+---@field disallowed fun(self: version.set, v1: string|version|version.range, v2?: string|version): version.set?, string?
+---@field matches fun(self: version.set, v: string|version): boolean?, string?
 
 ---@class version.module
 ---@field strict version.module
+---@field new fun(v: string|number): version?, string?
+---@field range fun(v1?: string|number|version, v2?: string|number|version): version.range?, string?
+---@field set fun(v1: string|number|version|version.range, v2?: string|number|version): version.set?, string?
+---@overload fun(v: string|number): version?, string?
 
 -- Utility split function
 local function split(str, pat)

@@ -8,6 +8,7 @@
 
 local Event = require('stdlib.event.event')
 
+---@class event.Surface
 local Surface = {
     __class = 'Surface',
     _new_surface_data = {}
@@ -28,6 +29,7 @@ local function new(index)
     return sdata
 end
 
+---@return event.Surface
 function Surface.additional_data(...)
     for _, func_or_table in pairs { ... } do
         local typeof = type(func_or_table)
@@ -85,11 +87,13 @@ function Surface.dump_data()
     helpers.write_file(Surface.get_file_path('Surface/global.lua'), inspect(storage.surfaces or nil, { longkeys = true, arraykeys = true }))
 end
 
+---@return event.Surface
 function Surface.register_init()
     Event.register(Event.core_events.init, Surface.init)
     return Surface
 end
 
+---@return event.Surface
 function Surface.register_events(do_on_init)
     Event.register(defines.events.on_surface_created, Surface.init)
     Event.register(defines.events.on_surface_deleted, Surface.remove)

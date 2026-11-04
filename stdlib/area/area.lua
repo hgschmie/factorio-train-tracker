@@ -1,12 +1,22 @@
 --- Tools for working with bounding boxes.
----@class AreaLibrary : Area
----@field left_top MapPosition
----@field right_bottom MapPosition
----@field left_bottom? MapPosition
----@field right_top? MapPosition
----@field orientation? number
+---@class AreaLibrary
+---@overload fun(area: BoundingBox): Area
+---@overload fun(x1?: number, y1?: number, x2?: number, y2?: number): Area
 local Area = { __class = 'Area', __index = require('stdlib.core') }
-setmetatable(Area, Area)
+setmetatable(Area --[[@as table]], Area --[[@as table]])
+
+---@class AreaMetatable: AreaLibrary
+---@field left_bottom? Position
+---@field right_top? Position
+---@operator add(BoundingBox): Area
+---@operator sub(BoundingBox): Area
+---@operator mul(BoundingBox): Area
+---@operator div(BoundingBox): Area
+---@operator mod(BoundingBox): Area
+---@operator unm: Area
+---@operator len: number
+
+---@alias Area BoundingBox.struct & AreaMetatable
 
 package.loaded['__' .. script.mod_name .. '__/' .. (...):gsub('%.', '/') .. '.lua'] = Area
 
@@ -21,6 +31,7 @@ local metatable
 --- Constructor Methods
 -- @section Constructors
 
+---@return Area
 Area.__call = function(_, ...)
     local type = type((...))
     if type == 'table' then
@@ -37,12 +48,12 @@ Area.__call = function(_, ...)
     end
 end
 
----@param lt MapPosition
----@param rb MapPosition
----@param o RealOrientation?
+---@param lt Position
+---@param rb Position
+---@param o? RealOrientation
 ---@return Area
 local function new_area(lt, rb, o)
-    return setmetatable({ left_top = lt, right_bottom = rb, orientation = o }, metatable)
+    return setmetatable({ left_top = lt, right_bottom = rb, orientation = o }, metatable) --[[@as Area]]
 end
 
 --- Converts an area in either array or table format to an area with a metatable.
@@ -52,7 +63,7 @@ end
 function Area.new(area)
     local left_top = Position.new(area.left_top or area[1])
     local right_bottom = Position.new(area.right_bottom or area[2] or area[1])
-    return setmetatable({ left_top = left_top, right_bottom = right_bottom, orientation = area.orientation }, metatable)
+    return setmetatable({ left_top = left_top, right_bottom = right_bottom, orientation = area.orientation }, metatable) --[[@as Area]]
 end
 
 --- Creates an area from number parameters.
@@ -64,7 +75,7 @@ function Area.construct(...)
     local lt = Position.construct_xy(args[1] or 0, args[2] or 0)
     local rb = Position.construct_xy(args[3] or lt.x, args[4] or lt.y)
 
-    return setmetatable({ left_top = lt, right_bottom = rb }, metatable)
+    return setmetatable({ left_top = lt, right_bottom = rb }, metatable) --[[@as Area]]
 end
 
 --- Loads the metatable into the passed Area without creating a new one.
@@ -73,19 +84,19 @@ end
 function Area.load(area)
     area.left_top = Position.load(area.left_top)
     area.right_bottom = Position.load(area.right_bottom)
-    return setmetatable(area, metatable)
+    return setmetatable(area, metatable) --[[@as Area]]
 end
 
 --- Converts an area string to an area.
 ---@param area_string string the area to convert
----@return Area
+---@return Area area
 function Area.from_string(area_string)
     return Area(load('return ' .. area_string)())
 end
 
 --- Converts a string key area to an area.
 ---@param area_string string the area to convert
----@return Area
+---@return Area area
 function Area.from_key(area_string)
     local tab = string.split(area_string, ',', false, tonumber)
     local lt = Position.new { x = tab[1], y = tab[2] }
@@ -98,14 +109,15 @@ end
 
 --- Stores the area for recall later, not deterministic.
 -- Only the last area stored is saved.
----@param area BoundingBox
+---@param area Area
+---@return Area area the stored area
 function Area.store(area)
     rawset(getmetatable(area), '_saved', area)
     return area
 end
 
 --- Recalls the stored area.
----@param area BoundingBox
+---@param area Area
 ---@return Area area the stored area
 function Area.recall(area)
     return rawget(getmetatable(area), '_saved')
@@ -121,9 +133,6 @@ end
 function Area.normalize(area)
     local left_top = Position.new(area.left_top)
     local right_bottom = Position.new(area.right_bottom)
-    ---@cast left_top MapPosition.struct
-    ---@cast right_bottom MapPosition.struct
-
     if right_bottom.x < left_top.x then left_top.x, right_bottom.x = right_bottom.x, left_top.x end
     if right_bottom.y < left_top.y then left_top.y, right_bottom.y = right_bottom.y, left_top.y end
 
@@ -131,10 +140,13 @@ function Area.normalize(area)
 end
 
 --- Normalize an area in place.
----@param area BoundingBox the area to normalize
----@return Area area the area normalized in place
+---@generic T: BoundingBox.struct
+---@param area T the area to normalize
+---@return T area the area normalized in place
 function Area.normalized(area)
-    local lt, rb = area.left_top, area.right_bottom
+    local box = area --[[@as BoundingBox.struct]]
+    local lt = box.left_top --[[@as MapPosition.struct]]
+    local rb = box.right_bottom --[[@as MapPosition.struct]]
     if rb.x < lt.x then lt.x, rb.x = rb.x, lt.x end
     if rb.y < lt.y then lt.y, rb.y = rb.y, lt.y end
     return area
@@ -142,35 +154,35 @@ end
 
 --- Convert area from pixels.
 ---@param area BoundingBox
----@return Area
+---@return Area area
 function Area.from_pixels(area)
     return new_area(Position.from_pixels(area.left_top), Position.from_pixels(area.right_bottom), area.orientation)
 end
 
 --- Convert area to pixels.
 ---@param area BoundingBox
----@return Area
+---@return Area area
 function Area.to_pixels(area)
     return new_area(Position.to_pixels(area.left_top), Position.to_pixels(area.right_bottom), area.orientation)
 end
 
 --- Rounds an areas points to its closest integer.
 ---@param area BoundingBox
----@return Area
+---@return Area area
 function Area.round(area)
     return new_area(Position.round(area.left_top), Position.round(area.right_bottom), area.orientation)
 end
 
 --- Ceils an area by increasing the size of the area outwards
 ---@param area BoundingBox the area to round
----@return Area
+---@return Area area
 function Area.ceil(area)
     return new_area(Position.floor(area.left_top), Position.ceil(area.right_bottom), area.orientation)
 end
 
 --- Floors an area by decreasing the size of the area inwards.
 ---@param area BoundingBox the area to round
----@return Area
+---@return Area area
 function Area.floor(area)
     return new_area(Position.ceil(area.left_top), Position.floor(area.right_bottom), area.orientation)
 end
@@ -194,26 +206,26 @@ function Area.center_points(area)
 end
 
 --- add left_bottom and right_top to the area
----@param area BoundingBox
+---@param area Area
 ---@return Area area the area with left_bottom and right_top included
 function Area.corners(area)
-    ---@cast area Area
-    local lt, rb = area.left_top, area.right_bottom
-    local lb = area.left_bottom or Position.construct_xy(0, 0)
-    local rt = area.right_top or Position.construct_xy(0, 0)
-    ---@cast lb MapPosition.struct
-    ---@cast rt MapPosition.struct
+    local lt = area.left_top --[[@as MapPosition.struct]]
+    local rb = area.right_bottom --[[@as MapPosition.struct]]
+    local corners = area --[[@as AreaMetatable]]
+    local lb = corners.left_bottom or Position.construct_xy(0, 0)
+    local rt = corners.right_top or Position.construct_xy(0, 0)
     lb.x, lb.y = lt.x, rb.y
     rt.x, rt.y = rb.x, lt.y
-    area.left_bottom = lb
-    area.right_top = rt
+    corners.left_bottom = lb
+    corners.right_top = rt
 
     return area
 end
 
 --- Flip an area such that the value of its width becomes its height, and the value of its height becomes its width.
----@param area BoundingBox the area to flip
----@return Area area the flipped area
+---@generic T: BoundingBox.struct
+---@param area T the area to flip
+---@return T|Area area the flipped area
 function Area.flip(area)
     local w, h = Area.dimensions(area)
     if w == h then
@@ -229,9 +241,10 @@ function Area.flip(area)
 end
 
 --- Return a non zero sized area by expanding if needed
----@param area BoundingBox the area to check
+---@generic T: BoundingBox.struct
+---@param area T the area to check
 ---@param amount number|Vector the amount to expand
----@return Area area the area
+---@return T|Area area the area
 function Area.non_zero(area, amount)
     amount = amount or 0.01
     return Area.size(area) == 0 and Area.expand(area, amount) or area
@@ -240,24 +253,28 @@ end
 --- Returns the area to the diameter from left_top
 ---@param area BoundingBox
 ---@param diameter number
----@return Area
+---@return Area area
 function Area.to_diameter(area, diameter)
     diameter = diameter or 0.1
     return new_area(Position.new(area.left_top), Position.add(area.left_top + diameter))
 end
 
 --- Returns the smallest sized area.
----@param area BoundingBox
----@param area2 BoundingBox
----@return Area area the smallest area
+---@generic T: BoundingBox.struct
+---@generic U: BoundingBox.struct
+---@param area T
+---@param area2 U
+---@return T|U area the smallest area
 function Area.min(area, area2)
-    return (Area.size(Area) <= Area.size(area2) and area) or area2
+    return (Area.size(area) <= Area.size(area2) and area) or area2
 end
 
 --- Returns the largest sized area.
----@param area BoundingBox
----@param area2 BoundingBox
----@return Area area the largest area
+---@generic T: BoundingBox.struct
+---@generic U: BoundingBox.struct
+---@param area T
+---@param area2 U
+---@return T|U area the largest area
 function Area.max(area, area2)
     return (Area.size(area) >= Area.size(area2) and area) or area2
 end
@@ -332,31 +349,39 @@ function Area.translate(area, direction, distance)
 end
 
 --- Set an area to the whole size of the surface.
----@param area BoundingBox
+---@generic T: BoundingBox.struct
+---@param area T
 ---@param surface LuaSurface
----@return Area
+---@return T area
 function Area.to_surface_size(area, surface)
     local w, h = surface.map_gen_settings.width, surface.map_gen_settings.height
-    area.left_top.x = -(w / 2)
-    area.right_bottom.x = (w / 2)
-    area.left_top.y = -(h / 2)
-    area.right_bottom.y = (h / 2)
+    local box = area --[[@as BoundingBox.struct]]
+    local lt = box.left_top --[[@as MapPosition.struct]]
+    local rb = box.right_bottom --[[@as MapPosition.struct]]
+    lt.x = -(w / 2)
+    rb.x = (w / 2)
+    lt.y = -(h / 2)
+    rb.y = (h / 2)
     return area
 end
 
 --- Shrinks an area to the size of the surface if it is bigger.
----@param area BoundingBox
+---@generic T: BoundingBox.struct
+---@param area T
 ---@param surface LuaSurface
----@return Area
+---@return T area
 function Area.shrink_to_surface_size(area, surface)
     local w, h = surface.map_gen_settings.width, surface.map_gen_settings.height
-    if abs(area.left_top.x) > w / 2 then
-        area.left_top.x = -(w / 2)
-        area.right_bottom.x = (w / 2)
+    local box = area --[[@as BoundingBox.struct]]
+    local lt = box.left_top --[[@as MapPosition.struct]]
+    local rb = box.right_bottom --[[@as MapPosition.struct]]
+    if abs(lt.x) > w / 2 then
+        lt.x = -(w / 2)
+        rb.x = (w / 2)
     end
-    if abs(area.left_top.y) > w / 2 then
-        area.left_top.y = -(h / 2)
-        area.right_bottom.y = (h / 2)
+    if abs(lt.y) > w / 2 then
+        lt.y = -(h / 2)
+        rb.y = (h / 2)
     end
     return area
 end
@@ -376,7 +401,7 @@ end
 
 --- Calculates the center of the area and returns the position.
 ---@param area BoundingBox the area
----@return MapPosition center the center of the area
+---@return Position center the center of the area
 function Area.center(area)
     local dist_x = area.right_bottom.x - area.left_top.x
     local dist_y = area.right_bottom.y - area.left_top.y
@@ -477,6 +502,7 @@ end
 ---@param area BoundingBox
 ---@return MapPosition left_top
 ---@return MapPosition right_bottom
+---@overload fun(area: Area): Position, Position
 function Area.unpack_positions(area)
     return area.left_top, area.right_bottom
 end
@@ -490,7 +516,7 @@ end
 
 --- Pack an area into a simple bounding box array
 ---@param area BoundingBox
----@return Area bounding_box simple array
+---@return BoundingBox bounding_box simple array
 function Area.pack_positions(area)
     return { { area.left_top.x, area.left_top.y }, { area.right_bottom.x, area.right_bottom.y } }
 end
@@ -648,6 +674,8 @@ end
 ---@param inside? boolean only return values that contain the areas tiles
 ---@param step? number size to increment
 ---@return fun(): any iterator
+---@overload fun(area: BoundingBox, as_position: true, inside?: boolean, step?: number): fun(): Position?
+---@overload fun(area: BoundingBox, as_position?: false, inside?: boolean, step?: number): fun(): number?, number?
 function Area.iterate(area, as_position, inside, step)
     step = step or 1
     local x, y = area.left_top.x, area.left_top.y
@@ -681,8 +709,10 @@ end
 ---@param area BoundingBox the area on which to perform a spiral iteration
 ---@param as_position boolean return a position object instead of x, y
 ---@return fun(...): any iterator
----@return Area state
+---@return BoundingBox state
 ---@return integer initial
+---@overload fun(area: BoundingBox, as_position: true): (fun(): Position?), BoundingBox, integer
+---@overload fun(area: BoundingBox, as_position: false): (fun(): number?, number?), BoundingBox, integer
 function Area.spiral_iterate(area, as_position)
     local rx = area.right_bottom.x - area.left_top.x + 1
     local ry = area.right_bottom.y - area.left_top.y + 1
@@ -724,6 +754,10 @@ end
 --- Area Arrays
 -- @section Area Arrays
 
+---@param area BoundingBox
+---@param inside? boolean
+---@param step? number
+---@return Position[] positions
 function Area.positions(area, inside, step)
     local positions = {}
 
@@ -780,7 +814,6 @@ end
 
 --- Area tables are returned with these Metamethods attached.
 -- @table Metamethods
----@class Area : BoundingBox.struct
 metatable = {
     __class = 'area',
     __index = Area, -- If key is not found see if there is one available in the Area module.

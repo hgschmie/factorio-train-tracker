@@ -9,6 +9,7 @@
 
 local Event = require('stdlib.event.event')
 
+---@class event.Force
 local Force = {
     __class = 'Force',
     __index = require('stdlib.core'),
@@ -35,6 +36,7 @@ local function new(force_name)
     return fdata
 end
 
+---@return event.Force
 function Force.additional_data(...)
     for _, func_or_table in pairs { ... } do
         local var_type = type(func_or_table)
@@ -107,12 +109,14 @@ function Force.merged(event)
     storage.forces[event.source_name] = nil
 end
 
+---@return event.Force
 function Force.register_init()
     Event.register(Event.core_events.init, Force.init)
     return Force
 end
 
 --- Register Events
+---@return event.Force
 function Force.register_events(do_on_init)
     Event.register(defines.events.on_force_created, Force.init)
     Event.register(defines.events.on_forces_merged, Force.merged)

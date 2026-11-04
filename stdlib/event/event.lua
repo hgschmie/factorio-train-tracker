@@ -339,6 +339,7 @@ function Event.on_load(...)
     return Event.register(Event.core_events.on_load, ...)
 end
 
+---@return event.Event
 function Event.on_load_if(truthy, ...)
     if truthy then
         return Event.on_load(...)
@@ -358,6 +359,7 @@ function Event.on_init(...)
     return Event.register(Event.core_events.on_init, ...)
 end
 
+---@return event.Event
 function Event.on_init_if(truthy, ...)
     if truthy then
         return Event.on_init(...)
@@ -376,6 +378,7 @@ end
 ---@type fun(event_id: stdlib.event_type | stdlib.event_type[], handler: fun(event: EventData), filter?: (fun(event: EventData, pattern?: any): boolean), pattern?: any, options?: table<string, any>): event.Event
 Event.on_event = Event.register
 
+---@return event.Event
 function Event.register_if(truthy, id, ...)
     if truthy then
         return Event.register(id, ...)
@@ -385,6 +388,7 @@ end
 
 Event.on_event_if = Event.register_if
 
+---@return event.Event
 function Event.remove_if(truthy, id, ...)
     if truthy then
         return Event.remove(id, ...)
@@ -503,16 +507,19 @@ function Event.dispatch(event)
     end
 end
 
+---@return event.Event
 function Event.register_player(bool)
     require('stdlib.event.player').register_events(bool)
     return Event
 end
 
+---@return event.Event
 function Event.register_force(bool)
     require('stdlib.event.force').register_events(bool)
     return Event
 end
 
+---@return event.Event
 function Event.register_surface(bool)
     require('stdlib.event.surface').register_events(bool)
     return Event
@@ -563,18 +570,21 @@ function Event.get_event_handler(event_id)
 end
 
 --- Set protected mode.
+---@return event.Event
 function Event.set_protected_mode(bool)
     Event.options.protected_mode = bool and true or false
     return Event
 end
 
 --- Set debug mode default for Event module.
+---@return event.Event
 function Event.set_debug_mode(bool)
     Event.debug_mode = bool and true or false
     return Event
 end
 
 --- Set default options for the event module.
+---@return event.Event
 function Event.set_option(option, bool)
     Event.options[option] = bool and true or false
     return Event

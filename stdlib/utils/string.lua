@@ -2,6 +2,29 @@
 -- @module Utils.string
 -- @see string
 -- @usage local string = require('stdlib.utils.string')
+---@class (partial) string
+---@field trim fun(self: string): string
+---@field starts_with fun(self: string, start: string): boolean
+---@field ends_with fun(self: string, ends: string): boolean
+---@field contains fun(self: string, contains: string): boolean
+---@field is_empty fun(self: string): boolean
+---@field is_alpha fun(self: string): boolean
+---@field is_digit fun(self: string): boolean
+---@field is_alnum fun(self: string): boolean
+---@field is_space fun(self: string): boolean
+---@field is_lower fun(self: string): boolean
+---@field is_upper fun(self: string): boolean
+---@field title fun(self: string): string
+---@field shorten fun(self: string, width: integer, tail?: boolean): string
+---@field join fun(self: string, values: (string|number)[]): string
+---@field ljust fun(self: string, width: integer, character?: string): string
+---@field rjust fun(self: string, width: integer, character?: string): string
+---@field center fun(self: string, width: integer, character?: string): string
+---@field split fun(self: string, separator?: string, pattern?: boolean, func?: fun(value: string): any): any[]
+---@field exponent_number fun(self: string): number
+---@field pattern_escape fun(self: string): string
+
+---@class StringLibrary
 local String = {}
 
 String.find = string.find
@@ -249,7 +272,7 @@ function String.ordinal_suffix(n, prepend_number)
     return prepend_number and tostring(n) or ''
 end
 
----@table<string, number>
+---@type table<string, number>
 local exponent_multipliers = {
     ['y'] = 0.000000000000000000000001,
     ['z'] = 0.000000000000000000001,

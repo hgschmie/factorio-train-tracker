@@ -6,6 +6,7 @@
 -- -- The fist time this is required it will register player creation events
 local Event = require('stdlib.event.event')
 
+---@class event.Player
 local Player = {
     __class = 'Player',
     __index = require('stdlib.core'),
@@ -31,6 +32,7 @@ local function new(player_index)
     return pdata
 end
 
+---@return event.Player
 function Player.additional_data(...)
     for _, func_or_table in pairs { ... } do
         local var_type = type(func_or_table)
@@ -128,6 +130,7 @@ local function register_events()
     Event.register(defines.events.on_player_removed, Player.remove)
 end
 
+---@return event.Player
 function Player.register_init()
     Event.on_init(Player.init)
     return Player
@@ -135,6 +138,7 @@ end
 
 --- Do not call from an event handler, add directly to startup code
 ---@param do_on_init boolean If true, register 'Player.init' for the on_init event
+---@return event.Player
 function Player.register_events(do_on_init)
     Event.on_init(register_events)
     Event.on_load(register_events)

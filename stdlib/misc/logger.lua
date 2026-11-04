@@ -6,6 +6,9 @@
 -- local Log = require('stdlib.misc.logger').new()
 -- -- log files are saved to script-output/modname/log.log by default
 
+---@class LoggerLibrary
+---@field _loggers table<string, Logger.Log>
+---@overload fun(log_name?: string, debug_mode?: boolean, options?: Logger.Options): Logger.Log
 local Logger = {
     __class = 'Logger',
     _loggers = {},
@@ -14,7 +17,20 @@ local Logger = {
     end,
     __index = require('stdlib.core')
 }
-setmetatable(Logger, Logger)
+setmetatable(Logger --[[@as table]], Logger --[[@as table]])
+
+---@class Logger.Log
+---@field __class 'Log'
+---@field mod_name string
+---@field log_name string
+---@field debug_mode boolean?
+---@field buffer string[]
+---@field last_written integer
+---@field ever_written boolean
+---@field options Logger.Options
+---@field file_name string
+---@field log fun(msg: string|table): Logger.Log
+---@field write fun(): Logger.Log
 
 local table = require('stdlib.utils.table')
 
@@ -37,6 +53,7 @@ local format = string.format
 ---@field force_append? boolean append every new message to the current logfile instead of creating a new one
 
 --- Get a saved log or create a new one if there is no saved log.
+---@return Logger.Log logger the logger instance
 function Logger.get(...)
     local log_name = (...) or 'log'
     return Logger._loggers[log_name] or Logger.new(...)
@@ -63,7 +80,7 @@ end
 ---@param log_name? string the name of the logger
 ---@param debug_mode? boolean toggles the debug state of logger
 ---@param options? Logger.Options a table with optional arguments
----@return table logger the logger instance
+---@return Logger.Log logger the logger instance
 function Logger.new(log_name, debug_mode, options)
     local mod_name = script and script.mod_name or 'Data'
     log_name = log_name or 'log'
@@ -94,7 +111,7 @@ function Logger.new(log_name, debug_mode, options)
     --- Logs a message.
     ---@param msg string|table the message to log. @{table}s will be dumped using [serpent](https://github.com/pkulchenko/serpent)
     -- which is included in the official Factorio Lualib
-    ---@return table logger the logger instance
+    ---@return Logger.Log logger the logger instance
     -- @see https://forums.factorio.com/viewtopic.php?f=25&t=23844 Debugging utilities built in to Factorio
     function Log.log(msg)
         if type(msg) ~= 'string' then
@@ -133,7 +150,7 @@ function Logger.new(log_name, debug_mode, options)
     end
 
     --- Writes out all buffered messages immediately.
-    ---@return table logger the logger instance
+    ---@return Logger.Log logger the logger instance
     function Log.write()
         if _G.game and table.size(Log.buffer) > 0 then
             Log.last_written = game.tick
@@ -145,6 +162,7 @@ function Logger.new(log_name, debug_mode, options)
     end
 
     setmetatable(Log, _Log_mt)
+    ---@cast Log Logger.Log
     Logger._loggers[log_name] = Log
     return Log
 end
