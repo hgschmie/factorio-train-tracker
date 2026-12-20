@@ -17,6 +17,7 @@
 ---@field traverse fun(self: Tree, sink: (fun(value: any): boolean), limit: number?)
 
 
+---@class Tree_MT : Tree
 local Tree_MT = {}
 
 Tree_MT.__index = function(_t, k)
@@ -27,14 +28,14 @@ end
 ---@param reverse boolean?
 ---@return Tree
 function Tree_MT.create(comparator, reverse)
+
     local tree_root = {
         comparator = comparator,
         reverse = reverse,
         root = {}
     }
     setmetatable(tree_root, Tree_MT)
-    ---@cast tree_root Tree
-    return tree_root
+    return tree_root --[[@as Tree]]
 end
 
 ---@value any

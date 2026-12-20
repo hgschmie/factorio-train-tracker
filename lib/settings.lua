@@ -9,7 +9,7 @@ local Settings = {
     startup = {
         [const.settings_names.use_named_temp_stops] = {
             key = const.settings.use_named_temp_stops,
-            value = false
+            value = false,
         },
     }
 }

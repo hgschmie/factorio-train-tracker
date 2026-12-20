@@ -258,9 +258,9 @@ function Gui.onTabChanged(event, gui)
 
     for i = 1, table_size(event.element.tabs) do
         if i ~= tab_index then
-            local tab = assert(event.element.tabs[i])
-            local entity_type = assert(tab.tab.tags.entity_type)
-            local tab_name = assert(tab.tab.tags.tab_name)
+            tab = assert(event.element.tabs[i])
+            entity_type = assert(tab.tab.tags.entity_type) --[[@as string]]
+            local tab_name = assert(tab.tab.tags.tab_name) --[[@as string]]
             local tab_prefix = entity_type .. '_' .. tab_name
             local entity_table = tab_prefix .. '_table'
             local element = assert(gui:findElement(entity_table))

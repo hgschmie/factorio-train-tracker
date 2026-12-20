@@ -117,10 +117,12 @@ end
 ---@param train LuaTrain
 ---@return tt.Freight
 function TrainTracker:getFreightFromTrain(train)
+    ---@type table<string, tt.FreightItem>
     local freight = {}
 
     for _, item in pairs(train.get_contents()) do
         local quality = item.quality or 'normal'
+        ---@type tt.FreightItem
         local freight_item = {
             type = 'item',
             name = item.name,

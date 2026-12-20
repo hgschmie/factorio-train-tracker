@@ -6,7 +6,7 @@
             "unused-self"
         ]
     },
-  "strict": {
-    "tableIndex": true
-  }
+    "strict": {
+        "tableIndex": true
+    }
 }

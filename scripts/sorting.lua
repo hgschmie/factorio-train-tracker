@@ -13,7 +13,7 @@ local FREIGHT_COLUMN_COUNT = 8
 ---@class tt.Sorting
 ---@field keys string[]
 ---@field sorting table<string, tt.SortColumn>
----@field tab_info table<tt.SortColumn, tt.TabInfo>
+---@field tab_info table<tt.SortColumn?, tt.TabInfo>
 ---@field alignment table<tt.SortColumn, string>
 ---@field tooltip table<tt.SortColumn, string>
 local Sorting = {
@@ -125,6 +125,7 @@ local function freight_formatter(freight, parent, name)
 
         }
         count = count + 1
+        return true
     end
 
     tree:traverse(add_freight_item)

@@ -18,7 +18,7 @@ local Game = require('stdlib.game')
 local table = require('stdlib.utils.table')
 local merge_additional_data = require('stdlib.event.modules.merge_data')
 local assert, type = assert, type
-local inspect = _ENV.inspect
+local _inspect = _ENV.inspect
 
 -- Return new default player object consisting of index, name, force
 local function new(player_index)

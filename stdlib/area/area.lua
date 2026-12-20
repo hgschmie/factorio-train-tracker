@@ -260,8 +260,8 @@ function Area.to_diameter(area, diameter)
 end
 
 --- Returns the smallest sized area.
----@generic T: BoundingBox.struct
----@generic U: BoundingBox.struct
+---@generic T: BoundingBox
+---@generic U: BoundingBox
 ---@param area T
 ---@param area2 U
 ---@return T|U area the smallest area
@@ -768,6 +768,8 @@ end
 --- Metamethods
 -- @section Metamethods
 
+---@param area1 BoundingBox
+---@param area2 BoundingBox
 local function __add(area1, area2)
     area1, area2 = Area(area1), Area(area2)
     area1.left_top = area1.left_top + area2.left_top
