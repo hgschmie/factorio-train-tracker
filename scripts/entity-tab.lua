@@ -14,11 +14,11 @@ local Tree = require('scripts.tree')
 
 local Sorting = require('scripts.sorting')
 
----@param gui         framework.gui
----@param element     LuaGuiElement
+---@param gui framework.gui
+---@param element LuaGuiElement
 ---@param entity_type string
----@param tab_name    string
----@param sort_value  tt.SortColumn sorted value constant
+---@param tab_name string
+---@param sort_value tt.SortColumn sorted value constant
 local function add_checkbox(gui, element, entity_type, tab_name, sort_value)
     local player_data = Player.pdata(gui.player_index) --[[@as tt.PlayerStorage]]
 
@@ -49,9 +49,9 @@ local function add_checkbox(gui, element, entity_type, tab_name, sort_value)
     child.style.horizontal_align = 'center'
 end
 
----@param element     LuaGuiElement
+---@param element LuaGuiElement
 ---@param entity_type string
----@param tab_name    string
+---@param tab_name string
 ---@param column_name tt.SortColumn
 local function add_heading(element, entity_type, tab_name, column_name)
     local tab_prefix = ('%s_%s'):format(entity_type, tab_name)
@@ -100,10 +100,10 @@ local tab_columns = {
     },
 }
 
----@param gui         framework.gui
+---@param gui framework.gui
 ---@param entity_type string
----@param tab_name    string
----@return tt.GuiElement
+---@param tab_name string
+---@return framework.gui.element_definition
 local function get_gui_pane(gui, entity_type, tab_name)
     local gui_events = gui.gui_events
     local tab_prefix = entity_type .. '_' .. tab_name
@@ -151,9 +151,9 @@ local function get_gui_pane(gui, entity_type, tab_name)
                             },
                         },
                     }, -- children
-                },     -- scroll-pane
-            },         -- children
-        },             -- content
+                }, -- scroll-pane
+            }, -- children
+        }, -- content
     }
 end
 
@@ -168,7 +168,7 @@ local function create_gui_pane(entity_type)
     local gui_pane = {
         init = function()
             return {
-                sort = Sorting.sorting.train_id,
+                sort = assert(Sorting.sorting.train_id),
                 sort_mode = {},
                 limit = const.limit_dropdown.all,
                 filter = const.filter_dropdown.id,
@@ -188,8 +188,10 @@ local function create_gui_pane(entity_type)
             local tab_state = player_data.tab_state[entity_type]
             ---@cast tab_state -?
 
-            tab_state.sort = event.element.tags.value --[[@as tt.SortColumn ]]
-            tab_state.sort_mode[tab_state.sort] = event.element.state
+            local sort = event.element.tags.value --[[@as tt.SortColumn ]]
+
+            tab_state.sort = sort
+            tab_state.sort_mode[sort] = event.element.state
 
             local context = gui.context --[[@as tt.GuiContext ]]
             context.pacer = 0

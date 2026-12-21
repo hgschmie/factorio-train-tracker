@@ -29,14 +29,19 @@ require('stdlib.utils.string')
 ---@field elem_tags table<string, any>? Post-creation modifications to the element tags.
 
 --- A GUI element definition. This extends `LuaGuiElement.add_param` with several new attributes.
----@class framework.gui.element_definition: LuaGuiElement.add_param.base
+---@class framework.gui.single_element_definition: LuaGuiElement.add_param.base
 ---@field style_mods table<string, any>? Post-creation modifications to make to the element's style.
 ---@field elem_mods table<string, any>? Post-creation modifications to make to the element itself.
 ---@field drag_target string? Set the element's drag target to the element whose name matches this string. The drag target must be present in the UI component tree before assigning it.
 ---@field handler table<defines.events, string>? Handlers to assign to this element.
 ---@field children framework.gui.element_definition[]? Children to add to this element.
----@field tab framework.gui.element_definition? To add a tab, specify `tab` and `content` and leave all other fields unset.
----@field content framework.gui.element_definition? To add a tab, specify `tab` and `content` and leave all other fields unset.
+
+--- A GUI tab element contains only a tab and content which in turn are definitions
+---@class framework.gui.tab_element_definition
+---@field tab framework.gui.single_element_definition To add a tab, specify `tab` and `content`
+---@field content framework.gui.single_element_definition To add a tab, specify `tab` and `content`
+
+---@alias framework.gui.element_definition framework.gui.single_element_definition|framework.gui.tab_element_definition
 
 ---@class framework.gui.create
 ---@field type string GUI type
@@ -141,7 +146,7 @@ local extra_fields = {
 
 --- Creates a new LuaGuiElement from a Framework element definition. Any defined children will recursively created and attached.
 ---@param parent LuaGuiElement The parent element that this child will be attached to.
----@param child framework.gui.element_definition A gui element definition. May have additional children.
+---@param child framework.gui.single_element_definition A gui element definition. May have additional children.
 ---@return LuaGuiElement gui_element The new gui element
 function FrameworkGui:createChildElement(parent, child)
     ---@type framework.gui.element_extras
@@ -206,7 +211,7 @@ end
 
 --- Adds a child in a new tab to an existing tab group.
 ---@param parent LuaGuiElement
----@param child framework.gui.element_definition The elements that are added to the tab.
+---@param child framework.gui.tab_element_definition The elements that are added to the tab.
 ---@return LuaGuiElement gui_element The content of the tab.
 function FrameworkGui:addTab(parent, child)
     local tab = self:createChildElement(parent, assert(child.tab))
@@ -245,15 +250,19 @@ function FrameworkGui:addChildElements(parent, children, existing_elements)
         and children --[[@as framework.gui.element_definition[] ]]
         or { children --[[@as framework.gui.element_definition ]] }
 
+    ---@cast children framework.gui.element_definition[]
     local root
     for _, child in pairs(children) do
         ---@diagnostic disable-next-line: undefined-field
         assert(not child[1], 'children as arrays are not supported, use the children attribute!')
 
+        ---@type LuaGuiElement
         local gui_element
         if child.type then
+            ---@cast child framework.gui.single_element_definition
             gui_element = self:createChildElement(parent, child)
         elseif child.tab and child.content then
+            ---@cast child framework.gui.tab_element_definition
             gui_element = self:addTab(parent, child)
         elseif table_size(child) > 0 then
             error('Invalid element: ' .. serpent.line(child))

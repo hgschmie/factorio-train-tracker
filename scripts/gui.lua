@@ -24,11 +24,9 @@ local Sorting = require('scripts.sorting')
 ---@field tab string
 ---@field toggle boolean?
 
----@alias tt.GuiElement framework.gui.element_definition[]
-
 ---@class tt.GuiPane
 ---@field init fun(): tt.TabState
----@field getGui fun(gui: framework.gui) : tt.GuiElement[]
+---@field getGui fun(gui: framework.gui) : framework.gui.element_definition[]
 ---@field onSort fun(event: EventData.on_gui_checked_state_changed, gui: framework.gui)
 ---@field onClickEntity fun(event: EventData.on_gui_click, gui: framework.gui)
 ---@field onClickLastStation fun(event: EventData.on_gui_click, gui: framework.gui)
@@ -84,6 +82,7 @@ function Gui.getUi(gui)
     local max_height = ((player.display_resolution.height / player.display_scale) - 80) / 2
 
     -- only enable children that are actually present
+    ---@type framework.gui.element_definition[]
     local children = {}
 
     for _, gui_pane in pairs(Gui.gui_panes) do

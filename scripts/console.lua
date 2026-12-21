@@ -14,7 +14,9 @@ local Console = {}
 
 ---@param data CustomCommandData
 local function clear_train_tracker(data)
+    ---@type integer
     local cleared_count = 0
+    ---@type integer
     local skipped_count = 0
     for _, entity_type in pairs(const.entity_types) do
         for train_id in pairs(This.TrainTracker:entities(entity_type)) do

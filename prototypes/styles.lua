@@ -7,12 +7,12 @@ if not data.raw['gui-style'] then return end
 local styles = data.raw['gui-style'].default
 ---@cast styles -?
 
+---@type data.Sprite
 local empty_checkmark = {
     filename = '__core__/graphics/empty.png',
     priority = 'very-low',
     width = 1,
     height = 1,
-    frame_count = 1,
     scale = 8,
 }
 
@@ -56,11 +56,6 @@ styles.tt_sort_checkbox = {
     selected_clicked_graphical_set = {
         filename = '__core__/graphics/arrows/table-header-sort-arrow-up-white.png',
         tint = { 1, 0, 0 },
-        size = { 16, 16 },
-        scale = 0.5,
-    },
-    selected_disabled_graphical_set = {
-        filename = '__core__/graphics/arrows/table-header-sort-arrow-up-white.png',
         size = { 16, 16 },
         scale = 0.5,
     },
