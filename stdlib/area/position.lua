@@ -45,6 +45,8 @@ local metatable
 --- Constructor Methods
 -- @section Constructors
 
+---@param _ any
+---@param ... any
 ---@return Position
 Position.__call = function(_, ...)
     local type = type((...))

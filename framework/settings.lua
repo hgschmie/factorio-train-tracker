@@ -164,9 +164,10 @@ function FrameworkSettings:startup_settings()
 end
 
 --- Access a single startup setting.
----@param name string
+---@param name string?
 ---@return FrameworkSettingValue? result
 function FrameworkSettings:startup_setting(name)
+    assert(name)
     return self:startup_settings()[name]
 end
 
@@ -177,10 +178,11 @@ function FrameworkSettings:runtime_settings()
 end
 
 --- Access a single runtime setting.
----@param name string
+---@param name string?
 ---@param new_value FrameworkSettingValue?
 ---@return FrameworkSettingValue? result
 function FrameworkSettings:runtime_setting(name, new_value)
+    assert(name)
     local value = self:runtime_settings()[name]
     if new_value ~= nil then
         self:set_setting('runtime', name, new_value)
@@ -196,11 +198,12 @@ function FrameworkSettings:player_settings(player_index)
 end
 
 --- Access a single player settings. If no player index is given, use the default player settings in settings.player.
----@param name string
+---@param name string?
 ---@param player_index integer? The current player index.
 ---@param new_value FrameworkSettingValue?
 ---@return FrameworkSettingValue? result
 function FrameworkSettings:player_setting(name, player_index, new_value)
+    assert(name)
     local value = self:player_settings(player_index)[name]
     if new_value ~= nil then
         self:set_setting('player', name, new_value, player_index)

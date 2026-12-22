@@ -1,6 +1,7 @@
 ------------------------------------------------------------------------
 -- Framework logger
 ------------------------------------------------------------------------
+---@cast Framework +?
 assert(Framework)
 
 ----------------------------------------------------------------------------------------------------
@@ -59,9 +60,9 @@ local CONSOLE_SETTINGS = {
 --- Reply to a synchronous console command, independently of the log level.
 --- rcon.print also handles server stdin; do not duplicate it with localised_print.
 ---@param msg_func ff2.logger.print_function
----@param target CustomCommandData
+---@param target CustomCommandData?
 function FrameworkLogger.console(msg_func, target)
-    if target.player_index then
+    if target and target.player_index then
         local player = game.get_player(target.player_index)
         if not player then return end
         player.print(msg_func(), CONSOLE_SETTINGS)

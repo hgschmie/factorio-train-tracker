@@ -1,7 +1,9 @@
 ------------------------------------------------------------------------
 -- Manage GUIs and GUI state -- loosely inspired by flib
 ------------------------------------------------------------------------
+---@cast script +?
 assert(script)
+---@cast Framework +?
 assert(Framework)
 
 local Event = require('stdlib.event.event')
@@ -19,7 +21,8 @@ local GUI_UPDATE_TICK_INTERVAL = 11
 ------------------------------------------------------------------------
 
 --- A handler function to invoke when receiving GUI events for this element.
----@alias framework.gui.element_handler fun(e: framework.gui.event_data, gui: framework.gui)
+---@alias framework.gui.handler_for<E> E extends framework.gui.event_data and (fun(e: E, gui: framework.gui)) or never
+---@alias framework.gui.element_handler framework.gui.handler_for<framework.gui.event_data>
 ---@alias framework.gui.custominput_handler fun(e: framework.gui.custominput_data, gui: framework.gui)
 ---@alias framework.gui.update_callback fun(gui: framework.gui): boolean
 ---@alias framework.gui.context table<string, any?>

@@ -1,6 +1,7 @@
 ------------------------------------------------------------------------
 -- Represents a single, open gui, loosely inspired by flib
 ------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 
 local util = require('util')
@@ -49,7 +50,7 @@ require('stdlib.utils.string')
 ---@field gui_events framework.gui_events? All known events for this GUI.
 ---@field custominput_events framework.custominput_events? Map of all known custom input events
 ---@field context framework.gui.context? Context element
----@field entity_id number? The entity for which a gui is created
+---@field entity_id uint64? The entity for which a gui is created
 ---@field player_index integer
 
 ---@class framework.gui
@@ -61,7 +62,7 @@ require('stdlib.utils.string')
 ---@field ui_elements table<string, LuaGuiElement> All known elements in the UI.
 ---@field root LuaGuiElement? Root element of the tree.
 ---@field event_handlers table<defines.events, table<string, string>> -- map from the event to the handler name. The handler can not be stored here because it is not serializable
----@field entity_id number? The entity for which the Gui has been opened
+---@field entity_id integer? The entity for which the Gui has been opened
 ---@field player_index integer
 ---@field context framework.gui.context?
 local FrameworkGui = {
@@ -235,7 +236,6 @@ function FrameworkGui:addChildElements(parent, children, existing_elements)
         -- validate and move existing elements into the internal ui_elements array
         for _, element in pairs(existing_elements) do
             assert(element and element.valid)
-            assert(element.name, 'Can not add an external element without name: ' .. serpent.line(element))
             local gui_name = self:generateGuiName(element.name)
 
             assert(not self.ui_elements[gui_name], "A UI element named '" .. gui_name .. "' was already defined!")

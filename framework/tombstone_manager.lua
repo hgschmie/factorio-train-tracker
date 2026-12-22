@@ -7,6 +7,7 @@
 --      - redo destruction will save config/tombstone for undo
 --   - entities dying
 ------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 assert(Framework)
 

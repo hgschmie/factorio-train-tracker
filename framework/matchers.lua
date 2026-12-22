@@ -1,6 +1,7 @@
 --------------------------------------------------------------------------------
 -- functions to write / create event matchers
 --------------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 
 local table = require('stdlib.utils.table')
