@@ -2,11 +2,19 @@
     "$schema": "https://raw.githubusercontent.com/EmmyLuaLs/emmylua-analyzer-rust/refs/heads/main/crates/emmylua_code_analysis/resources/schema.json",
     "diagnostics": {
         "disable": [
-            "unnecessary-assert",
             "unused-self"
+        ],
+        "enables": [
+            "unknown-variable-type"
         ]
     },
     "strict": {
         "tableIndex": true
+    },
+    "workspace": {
+        "ignoreDir": [
+            ".tests",
+            ".agents"
+        ]
     }
 }
