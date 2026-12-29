@@ -79,7 +79,6 @@ end
 ---@param callback fun(value: any): boolean
 ---@param limit number?
 function Tree_MT:traverse(callback, limit)
-    assert(callback)
     limit = limit or -1
     ---@cast self Tree
     return self:traverse_tree(self.root, callback, limit)

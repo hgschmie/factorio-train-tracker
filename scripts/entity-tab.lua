@@ -1,6 +1,7 @@
 ------------------------------------------------------------------------
 -- Code for entity lists
 ------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 
 local Player = require('stdlib.event.player')
@@ -296,6 +297,8 @@ local function create_gui_pane(entity_type)
             if not train_table then return false end
 
             local player, player_data = Player.get(gui.player_index)
+
+            ---@cast player -?
             ---@cast player_data tt.PlayerStorage
 
             local trains = This.TrainTracker:entities(entity_type)
@@ -317,8 +320,10 @@ local function create_gui_pane(entity_type)
 
             local limit = const.limit_dropdown_values[tab_state.limit] or -1
 
-            local filter_func = assert(const.filter_dropdown_values[tab_state.filter or const.filter_dropdown.id])
-            ---@diagnostic disable-next-line: undefined-field
+            ---@type tt.DropDownFunction
+            local filter_func = const.filter_dropdown_values[tab_state.filter or const.filter_dropdown.id]
+
+            ---@type string
             local search = tab_state.search:pattern_escape():trim():lower()
             local columns = assert(tab_columns[tab_name])
 
@@ -328,7 +333,7 @@ local function create_gui_pane(entity_type)
             for index, column_name in pairs(columns) do
                 local tab_info = assert(Sorting.tab_info[column_name])
 
-                assert(train_table.style.column_alignments)[index] = tab_info.alignment
+                train_table.style.column_alignments[index] = tab_info.alignment
                 if tab_info.comparator then
                     add_checkbox(gui, train_table, entity_type, tab_name, column_name)
                 else

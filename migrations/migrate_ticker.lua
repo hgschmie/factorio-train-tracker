@@ -9,7 +9,7 @@ This, Framework = require('lib.init')()
 if storage.ticker then
     local state = Ticker.state()
 
-    for ticker_id, ticker in pairs(storage.ticker) do
+    for ticker_id, ticker in pairs(storage.ticker --[[@as table<string, any> ]]) do
         state[ticker_id] = ticker
     end
 

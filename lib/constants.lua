@@ -58,7 +58,7 @@ end
 -- other constants
 --------------------------------------------------------------------------------
 
----@type {trains: string, ships: string}
+---@type { trains: string, ships: string }
 Constants.entity_types = {
     trains = 'trains',
     ships = 'ships',
@@ -126,7 +126,6 @@ function Constants.formatTime(tick_value)
     return ('%02d:%02d:%05.2fs'):format(hours, minutes, seconds)
 end
 
----@alias tt.DropDownFunction fun(train_info: tt.TrainInfo, entity_type: string, player: LuaPlayer): string?
 ---@type tt.DropDownFunction[]
 Constants.filter_dropdown_values = {
     function(train_info) return tostring(train_info.train_id) end,
@@ -139,21 +138,13 @@ Constants.filter_dropdown_values = {
         if not state then return nil end
         local key = Constants.trainStateKey(state, entity_type)
         return Framework.translation_manager:translate(player, Constants:locale(key))
-    end
+    end,
 }
 
 ---@param id number|defines.train_state
 ---@param entity_type string
 function Constants.trainStateKey(id, entity_type)
     return ('%s.train-state-%d'):format(entity_type, id)
-end
-
----@param freight_item tt.FreightItem
----@return string
-function Constants.freightItemToSprite(freight_item)
-    assert(freight_item)
-    local signal_type = freight_item.quality and 'item' or 'fluid'
-    return ('%s/%s'):format(signal_type, freight_item.name)
 end
 
 ---@param item tt.FreightItem
@@ -180,24 +171,28 @@ function Constants.getTrainName(train)
     return (loco and loco.valid) and loco.backer_name or nil
 end
 
+Constants.has_ships = (script and script.active_mods['cargo-ships']) and true or false
+
 --------------------------------------------------------------------------------
 -- settings
 --------------------------------------------------------------------------------
 
-Constants.has_ships = (script and script.active_mods['cargo-ships']) and true or false
+---@param prefix string?
+local function make_settings(prefix)
+    prefix = prefix or ''
 
-Constants.settings_keys = {
-    'use_named_temp_stops',
-}
+    local names = {
+        use_named_temp_stops = '',
+    }
 
----@type table<string, string>
-Constants.settings_names = {}
----@type table<string, string>
-Constants.settings = {}
+    for key in pairs(names) do
+        names[key] = prefix .. key
+    end
 
-for _, key in pairs(Constants.settings_keys) do
-    Constants.settings_names[key] = key
-    Constants.settings[key] = Constants:with_prefix(key)
+    return names
 end
+
+Constants.settings_names = make_settings()
+Constants.settings = make_settings(Constants.prefix)
 
 return Constants

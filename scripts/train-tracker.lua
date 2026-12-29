@@ -1,6 +1,7 @@
 ------------------------------------------------------------------------
 -- Main train tracker
 ------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 
 local const = require('lib.constants')
@@ -150,8 +151,6 @@ end
 ---@param train LuaTrain
 ---@return tt.TrainInfo
 local function create_train_info(train)
-    assert(train)
-
     script.register_on_object_destroyed(train)
 
     ---@type tt.TrainInfo
@@ -237,7 +236,6 @@ end
 ---@param train LuaTrain
 ---@return tt.TrainInfo? train_info Train information
 function TrainTracker:getOrCreateEntity(entity_type, train)
-    assert(entity_type)
     if not (train and train.valid) then return nil end
 
     local entities = self:entities(entity_type)
@@ -264,7 +262,7 @@ end
 ---@param train_id integer
 ---@param train_info tt.TrainInfo
 function TrainTracker:setEntity(entity_type, train_id, train_info)
-    self:entities(entity_type)[train_id] = assert(train_info)
+    self:entities(entity_type)[train_id] = train_info
 end
 
 ---@param entity_type string

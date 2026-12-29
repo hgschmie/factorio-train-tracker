@@ -1,6 +1,7 @@
 ------------------------------------------------------------------------
 -- GUI
 ------------------------------------------------------------------------
+---@cast script +?
 assert(script)
 
 local Event = require('stdlib.event.event')
@@ -11,30 +12,6 @@ local const = require('lib.constants')
 local EntityTab = require('scripts.entity-tab')
 local Sorting = require('scripts.sorting')
 
----@class tt.TabState
----@field tab_index integer?
----@field sort tt.SortColumn
----@field sort_mode table<tt.SortColumn, boolean>
----@field limit tt.limit_dropdown
----@field filter tt.filter_dropdown
----@field search string
-
----@class tt.PlayerStorage : table<string, any>
----@field tab_state table<string, tt.TabState>
----@field tab string
----@field toggle boolean?
-
----@class tt.GuiPane
----@field init fun(): tt.TabState
----@field getGui fun(gui: framework.gui) : framework.gui.element_definition[]
----@field onSort fun(event: EventData.on_gui_checked_state_changed, gui: framework.gui)
----@field onClickEntity fun(event: EventData.on_gui_click, gui: framework.gui)
----@field onClickLastStation fun(event: EventData.on_gui_click, gui: framework.gui)
----@field onClickCurrentStation fun(event: EventData.on_gui_click, gui: framework.gui)
----@field onClickNextStation fun(event: EventData.on_gui_click, gui: framework.gui)
----@field updateGuiPane fun(gui: framework.gui, tab_name: string): boolean
----@field refreshGuiPane fun(gui: framework.gui, tab_name: string): boolean
-
 ---@class tt.Gui
 ---@field NAME string
 ---@field gui_panes table<string, tt.GuiPane?>
@@ -42,7 +19,7 @@ local Gui = {
     NAME = 'train-tracker-gui',
     gui_panes = {
         [const.entity_types.trains] = EntityTab.create_gui_pane(const.entity_types.trains),
-        [const.entity_types.ships] = const.has_ships and EntityTab.create_gui_pane(const.entity_types.ships) or nil
+        [const.entity_types.ships] = const.has_ships and EntityTab.create_gui_pane(const.entity_types.ships) or nil,
     },
 }
 
@@ -126,8 +103,8 @@ function Gui.getUi(gui)
                         handler = { [defines.events.on_gui_click] = gui_events.onWindowClosed },
                     },
                 },
-            }, -- Title Bar End
-            {  -- Body
+            },                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                -- Title Bar End
+            { -- Body
                 type = 'frame',
                 style = 'entity_frame',
                 style_mods = {
@@ -198,7 +175,7 @@ function Gui.getUi(gui)
                                         name = 'filter-text',
                                         lose_focus_on_confirm = true,
                                         icon_selector = true,
-                                        handler = { [defines.events.on_gui_text_changed] = gui_events.onFilterTextChanged, },
+                                        handler = { [defines.events.on_gui_text_changed] = gui_events.onFilterTextChanged },
                                     },
                                 },
                             },
@@ -213,14 +190,14 @@ function Gui.getUi(gui)
                                         handler = { [defines.events.on_gui_selected_tab_changed] = gui_events.onTabChanged },
                                         children = children,
                                     }, -- tabbed pane
-                                },     -- children
-                            },         -- frame
-                        },             -- children
-                    },                 -- flow
-                },                     -- children
-            },                         -- body
-        },                             -- children
-    }                                  -- main
+                                }, -- children
+                            }, -- frame
+                        }, -- children
+                    }, -- flow
+                }, -- children
+            }, -- body
+        }, -- children
+    } -- main
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -278,7 +255,7 @@ end
 function Gui.onSort(event, gui)
     local player_data = Player.pdata(gui.player_index) --[[@as tt.PlayerStorage]]
 
-    local entity_type = assert(player_data.tab)
+    local entity_type = player_data.tab
     local gui_pane = Gui.gui_panes[entity_type]
     ---@cast gui_pane -?
     return gui_pane.onSort(event, gui)
@@ -289,7 +266,7 @@ end
 function Gui.onClickEntity(event, gui)
     local player_data = Player.pdata(gui.player_index) --[[@as tt.PlayerStorage]]
 
-    local entity_type = assert(player_data.tab)
+    local entity_type = player_data.tab
     local gui_pane = Gui.gui_panes[entity_type]
     ---@cast gui_pane -?
     return gui_pane.onClickEntity(event, gui)
@@ -300,7 +277,7 @@ end
 function Gui.onClickLastStation(event, gui)
     local player_data = Player.pdata(gui.player_index) --[[@as tt.PlayerStorage]]
 
-    local entity_type = assert(player_data.tab)
+    local entity_type = player_data.tab
     local gui_pane = Gui.gui_panes[entity_type]
     ---@cast gui_pane -?
     return gui_pane.onClickLastStation(event, gui)
@@ -311,7 +288,7 @@ end
 function Gui.onClickCurrentStation(event, gui)
     local player_data = Player.pdata(gui.player_index) --[[@as tt.PlayerStorage]]
 
-    local entity_type = assert(player_data.tab)
+    local entity_type = player_data.tab
     local gui_pane = Gui.gui_panes[entity_type]
     ---@cast gui_pane -?
     return gui_pane.onClickCurrentStation(event, gui)
@@ -322,7 +299,7 @@ end
 function Gui.onClickNextStation(event, gui)
     local player_data = Player.pdata(gui.player_index) --[[@as tt.PlayerStorage]]
 
-    local entity_type = assert(player_data.tab)
+    local entity_type = player_data.tab
     local gui_pane = Gui.gui_panes[entity_type]
     ---@cast gui_pane -?
     return gui_pane.onClickNextStation(event, gui)
@@ -375,9 +352,9 @@ end
 -- open gui handler
 ----------------------------------------------------------------------------------------------------
 
---- @param player LuaPlayer
+---@param player LuaPlayer
 function Gui.openGui(player)
- local player_data = Player.pdata(player.index) --[[@as tt.PlayerStorage]]
+    local player_data = Player.pdata(player.index) --[[@as tt.PlayerStorage]]
 
     player_data.tab_state = player_data.tab_state or {}
 
