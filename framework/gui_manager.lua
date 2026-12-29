@@ -428,8 +428,6 @@ end
 ---@param player_index integer
 ---@param event EventData.CustomInputEvent|framework.gui_manager.custominput_event
 function FrameworkGuiManager:createCustominput(player_index, event)
-    assert(player_index)
-    assert(event)
 
     local state = self:playerState(player_index)
 

@@ -18,9 +18,8 @@ local SignalConverter = {
 }
 
 ---@param signal Signal
----@return string
+---@return SpritePath
 function SignalConverter:signal_to_sprite_name(signal)
-    assert(signal)
 
     local signal_type = signal.signal.type or 'item'                                 -- see https://lua-api.factorio.com/latest/concepts/SignalID.html
     local sprite_type = signal_type == 'virtual' and 'virtual-signal' or signal_type -- see https://lua-api.factorio.com/latest/concepts/SpritePath.html

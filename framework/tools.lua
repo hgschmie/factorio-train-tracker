@@ -4,30 +4,32 @@
 
 local util = require('util')
 
+---@class Framework.StatusLeds
+---@field RED SpritePath
+---@field YELLOW SpritePath
+---@field GREEN SpritePath
 
 ---@class FrameworkTools
 ---@field STATUS_TABLE table<defines.entity_status, string>
----@field STATUS_SPRITES table<defines.entity_status, string>
+---@field STATUS_SPRITES table<defines.entity_status, SpritePath>
 ---@field STATUS_NAMES table<defines.entity_status, string>
----@field STATUS_LEDS table<string, string>
+---@field STATUS_LEDS Framework.StatusLeds
 local Tools = {
-    STATUS_LEDS = {},
+    STATUS_LEDS = {
+        RED = 'utility/status_not_working',
+        GREEN = 'utility/status_working',
+        YELLOW = 'utility/status_yellow',
+    },
     STATUS_TABLE = {},
     STATUS_NAMES = {},
     STATUS_SPRITES = {},
 
-    copy = util.copy -- allow `tools.copy`
+    copy = util.copy, -- allow `tools.copy`
 }
 
 --------------------------------------------------------------------------------
 -- entity_status led and caption
 --------------------------------------------------------------------------------
-
-Tools.STATUS_LEDS = {
-    RED = 'utility/status_not_working',
-    GREEN = 'utility/status_working',
-    YELLOW = 'utility/status_yellow',
-}
 
 Tools.STATUS_TABLE = {
     [defines.entity_status.working] = 'GREEN',
@@ -45,6 +47,7 @@ for name, idx in pairs(defines.entity_status) do
 end
 
 for status, led in pairs(Tools.STATUS_TABLE) do
+    ---@cast status defines.entity_status
     Tools.STATUS_SPRITES[status] = Tools.STATUS_LEDS[led]
 end
 

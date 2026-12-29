@@ -2,6 +2,7 @@
 -- Data Utility - from flib
 ----------------------------------------------------------------------------------------------------
 assert(data and data.raw)
+---@cast Framework +?
 assert(Framework)
 
 local util = require('util')
@@ -42,10 +43,11 @@ FrameworkDataUtil.dark_red_button_tileset = Framework.ROOT .. '/framework/graphi
 
 --- Copy a prototype, assigning a new name and minable properties.
 
----@param prototype data.EntityPrototype
+---@generic T : data.EntityPrototype
+---@param prototype T
 ---@param new_name string The new name of the entity
 ---@param make_invisible? boolean If true, make the entity invisible, e.g. for packed entities.
----@return data.EntityPrototype
+---@return T
 function FrameworkDataUtil.copy_entity_prototype(prototype, new_name, make_invisible)
     if not prototype.type or not prototype.name then
         error('Invalid prototype: prototypes must have name and type properties.')

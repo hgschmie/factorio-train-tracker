@@ -7,30 +7,15 @@
 --- ghost_manager.lua
 ----------------------------------------------------------------------------------------------------
 
---@field name string
---@field position MapPosition
---@field surface_index number
---@field direction defines.direction
-
 ---@class ff2.ghost_manager.AttachedEntity
 ---@field entity LuaEntity
 ---@field key string
 ---@field tags Tags?
 ---@field player_index integer?
 ---@field tick integer
----@field pre_build ff2.ghost_manager.PreBuild?
-
----@class ff2.ghost_manager.PreBuild
----@field tick integer
----@field direction defines.direction
----@field flip_horizontal boolean
----@field flip_vertical boolean
 
 ---@class ff2.ghost_manager.State
 ---@field ghost_entities ff2.ghost_manager.AttachedEntity[]
----@field pre_build table<uint32, ff2.ghost_manager.PreBuild>
-
--- field pre_build ff2.ghost_manager.PreBuild[]
 
 ----------------------------------------------------------------------------------------------------
 --- gui.lua
@@ -68,7 +53,7 @@
 ---@alias FrameworkSettingValue (int)|(double)|(boolean)|(string)|(Color)
 
 ---@class FrameworkSetting
----@field key string?
+---@field key string
 ---@field value FrameworkSettingValue
 
----@alias FrameworkSettingsGroup table<string?, FrameworkSetting>
+---@alias FrameworkSettingsGroup table<string, FrameworkSetting>

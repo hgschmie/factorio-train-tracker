@@ -29,13 +29,79 @@ require('stdlib.utils.string')
 ---@field handler table<defines.events, string>? Handlers to assign to this element.
 ---@field elem_tags table<string, any>? Post-creation modifications to the element tags.
 
---- A GUI element definition. This extends `LuaGuiElement.add_param` with several new attributes.
----@class framework.gui.single_element_definition: LuaGuiElement.add_param.base
----@field style_mods table<string, any>? Post-creation modifications to make to the element's style.
----@field elem_mods table<string, any>? Post-creation modifications to make to the element itself.
----@field drag_target string? Set the element's drag target to the element whose name matches this string. The drag target must be present in the UI component tree before assigning it.
----@field handler table<defines.events, string>? Handlers to assign to this element.
----@field children framework.gui.element_definition[]? Children to add to this element.
+---@class framework.gui.definition.button: LuaGuiElement.add_param.button, framework.gui.element_extras
+
+---@class framework.gui.definition.sprite_button: LuaGuiElement.add_param.sprite_button, framework.gui.element_extras
+
+---@class framework.gui.definition.checkbox: LuaGuiElement.add_param.checkbox, framework.gui.element_extras
+
+---@class framework.gui.definition.flow: LuaGuiElement.add_param.flow, framework.gui.element_extras
+
+---@class framework.gui.definition.frame: LuaGuiElement.add_param.frame, framework.gui.element_extras
+
+---@class framework.gui.definition.line: LuaGuiElement.add_param.line, framework.gui.element_extras
+
+---@class framework.gui.definition.progressbar: LuaGuiElement.add_param.progressbar, framework.gui.element_extras
+
+---@class framework.gui.definition.table: LuaGuiElement.add_param.table, framework.gui.element_extras
+
+---@class framework.gui.definition.textfield: LuaGuiElement.add_param.textfield, framework.gui.element_extras
+
+---@class framework.gui.definition.radiobutton: LuaGuiElement.add_param.radiobutton, framework.gui.element_extras
+
+---@class framework.gui.definition.sprite: LuaGuiElement.add_param.sprite, framework.gui.element_extras
+
+---@class framework.gui.definition.scroll_pane: LuaGuiElement.add_param.scroll_pane, framework.gui.element_extras
+
+---@class framework.gui.definition.drop_down: LuaGuiElement.add_param.drop_down, framework.gui.element_extras
+
+---@class framework.gui.definition.list_box: LuaGuiElement.add_param.list_box, framework.gui.element_extras
+
+---@class framework.gui.definition.camera: LuaGuiElement.add_param.camera, framework.gui.element_extras
+
+---@class framework.gui.definition.choose_elem_button: LuaGuiElement.add_param.choose_elem_button, framework.gui.element_extras
+
+---@class framework.gui.definition.text_box: LuaGuiElement.add_param.text_box, framework.gui.element_extras
+
+---@class framework.gui.definition.slider: LuaGuiElement.add_param.slider, framework.gui.element_extras
+
+---@class framework.gui.definition.minimap: LuaGuiElement.add_param.minimap, framework.gui.element_extras
+
+---@class framework.gui.definition.tab: LuaGuiElement.add_param.tab, framework.gui.element_extras
+
+---@class framework.gui.definition.switch: LuaGuiElement.add_param.switch, framework.gui.element_extras
+
+---@class framework.gui.definition.inventory: LuaGuiElement.add_param.inventory, framework.gui.element_extras
+
+--- These four element types have no extra construction parameters.
+---@class framework.gui.definition.common: LuaGuiElement.add_param.base, framework.gui.element_extras
+---@field type "label"|"entity-preview"|"empty-widget"|"tabbed-pane"
+
+--- One Factorio GUI element with the framework fields available on every variant.
+---@alias framework.gui.single_element_definition
+---| framework.gui.definition.button
+---| framework.gui.definition.sprite_button
+---| framework.gui.definition.checkbox
+---| framework.gui.definition.flow
+---| framework.gui.definition.frame
+---| framework.gui.definition.line
+---| framework.gui.definition.progressbar
+---| framework.gui.definition.table
+---| framework.gui.definition.textfield
+---| framework.gui.definition.radiobutton
+---| framework.gui.definition.sprite
+---| framework.gui.definition.scroll_pane
+---| framework.gui.definition.drop_down
+---| framework.gui.definition.list_box
+---| framework.gui.definition.camera
+---| framework.gui.definition.choose_elem_button
+---| framework.gui.definition.text_box
+---| framework.gui.definition.slider
+---| framework.gui.definition.minimap
+---| framework.gui.definition.tab
+---| framework.gui.definition.switch
+---| framework.gui.definition.inventory
+---| framework.gui.definition.common
 
 --- A GUI tab element contains only a tab and content which in turn are definitions
 ---@class framework.gui.tab_element_definition

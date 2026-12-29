@@ -2,6 +2,7 @@
 -- sprites supplied by the framework - from flib
 ----------------------------------------------------------------------------------------------------
 assert(data and data.raw)
+---@cast Framework +?
 assert(Framework)
 
 local indicators = {}

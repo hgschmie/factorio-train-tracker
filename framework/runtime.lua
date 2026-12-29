@@ -3,6 +3,7 @@
 ----------------------------------------------------------------------------------------------------
 ---@cast script +?
 assert(script)
+---@cast Framework +?
 assert(Framework)
 
 local Player = require('stdlib.event.player')
