@@ -42,9 +42,9 @@ local function rr_teleport_started(event)
     local train = event.train
     local train_info = This.TrainTracker:beginClone(train, event.train_id)
     if train_info then
-        if not type(train_info) == 'string' then
-            ---@cast train_info.next_station LuaEntity
-            train_info.current_station = train_info.next_station
+        local station = train_info.next_station
+        if station and type(station) ~= 'string' and station.valid then
+            train_info.current_station = station
         end
 
         This.TrainTracker:arrivalUpdate(train, train_info, game.tick - train_info.last_tick)

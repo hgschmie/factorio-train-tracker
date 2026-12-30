@@ -4,6 +4,7 @@ Date: ????
   Bugfixes:
     - Fix a crash when opening the Freight tab after removing a mod that provided a tracked item, fluid or quality.
     - Keep freight counts separate when different items or fluids share the same display order.
+    - Fix missing station names when trains use Rift Rail portals or Space Exploration elevators.
 ---------------------------------------------------------------------------------------------------
 Version: 2.3.0
 Date: 2026-10-23
