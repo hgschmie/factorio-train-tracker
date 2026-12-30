@@ -194,6 +194,27 @@ end
 -- init setup
 ------------------------------------------------------------------------
 
+-- Older saves used only prototype order as the key. Rebuild on configuration
+-- changes too, since mods can change the order of an existing prototype.
+---@param freight tt.Freight?
+---@return tt.Freight
+local function rekey_freight(freight)
+    if not freight then return {} end
+
+    ---@type tt.Freight
+    local result = {}
+    for _, item in pairs(freight) do
+        local key = const.getFreightSortKey(item)
+        local existing = result[key]
+        if existing then
+            existing.count = existing.count + item.count
+        else
+            result[key] = item
+        end
+    end
+    return result
+end
+
 function TrainTracker:resync()
     -- load current train set
     local known_entities = {}
@@ -207,7 +228,9 @@ function TrainTracker:resync()
     end
 
     for _, entity_type in pairs(const.entity_types) do
-        for train_id in pairs(self:entities(entity_type)) do
+        for train_id, train_info in pairs(self:entities(entity_type)) do
+            train_info.current_freight = rekey_freight(train_info.current_freight)
+            train_info.total_freight = rekey_freight(train_info.total_freight)
             if known_entities[train_id] ~= entity_type then self:clearEntity(entity_type, train_id) end
         end
     end

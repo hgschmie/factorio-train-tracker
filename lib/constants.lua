@@ -148,13 +148,18 @@ function Constants.trainStateKey(id, entity_type)
 end
 
 ---@param item tt.FreightItem
+---@return string
 function Constants.getFreightSortKey(item)
-    ---@type LuaItemPrototype|LuaFluidPrototype
-    local item_prototype = assert(prototypes[item.type][item.name])
-    local key = ('%s_%s_%s'):format(item_prototype.group.order, item_prototype.subgroup.order, item_prototype.order)
-    if not item.quality then return key end
-    local quality_key = assert(prototypes.quality[item.quality]).order
-    return ('%s__%s'):format(key, quality_key)
+    local prototype = prototypes[item.type][item.name]
+    local quality = prototypes.quality[item.quality or 'normal']
+    local order = ''
+    if prototype and quality then
+        order = ('%s_%s_%s'):format(prototype.group.order, prototype.subgroup.order, prototype.order)
+        if item.quality then order = order .. '__' .. quality.order end
+    end
+
+    -- Keep Factorio's display order and break ties with the freight identifiers.
+    return table.concat({ order, item.name, item.quality or 'normal', item.type }, ' ')
 end
 
 ---@param train LuaTrain
