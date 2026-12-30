@@ -99,8 +99,11 @@ local function freight_formatter(freight, parent, name)
     if not freight then return end
 
     local tree = Tree.create(compare_string)
-    for key in pairs(freight) do
-        tree:add(key)
+    for key, item in pairs(freight) do
+        -- A removed mod can leave freight in the saved history without a matching prototype.
+        if prototypes[item.type][item.name] and prototypes.quality[item.quality or 'normal'] then
+            tree:add(key)
+        end
     end
 
     local count = 0
