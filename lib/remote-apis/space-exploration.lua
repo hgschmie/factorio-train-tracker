@@ -18,7 +18,7 @@ local Event = require('stdlib.event.event')
 ---@field teleporter LuaEntity
 
 ---@class SETeleportFinishedEvent : EventData
----@field train LuaTrain
+---@field train LuaTrain?
 ---@field old_train_id_1 integer
 ---@field old_surface_index integer
 ---@field teleporter LuaEntity
@@ -55,6 +55,8 @@ end
 ---@param event SETeleportFinishedEvent
 local function se_teleport_finished(event)
     local train = event.train
+    if not (train and train.valid) then return end
+
     local train_info = This.TrainTracker:commitClone(train, event.old_train_id_1)
     if not train_info then return end
 

@@ -6,6 +6,7 @@ Date: ????
     - Keep freight counts separate when different items or fluids share the same display order.
     - Fix missing station names when trains use Rift Rail portals or Space Exploration elevators.
     - Prevent double-counting travel and wait times when trains use Rift Rail portals or Space Exploration elevators.
+    - Fix a crash when a train is removed during a Space Exploration elevator transfer.
 ---------------------------------------------------------------------------------------------------
 Version: 2.3.0
 Date: 2026-10-23
