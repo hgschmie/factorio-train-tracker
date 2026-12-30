@@ -48,6 +48,8 @@ local function rr_teleport_started(event)
         end
 
         This.TrainTracker:arrivalUpdate(train, train_info, game.tick - train_info.last_tick)
+        train_info.last_tick = game.tick
+        train_info.last_tick_state = defines.train_state.wait_station
     end
 end
 
@@ -64,6 +66,8 @@ local function rr_teleport_finished(event)
 
     train_info.current_is_temporary = false
     This.TrainTracker:departureUpdate(train, train_info, game.tick - train_info.last_tick)
+    train_info.last_tick = game.tick
+    train_info.last_tick_state = train.state
 end
 
 --- Suppresses tracking for temporary leader train entities.
