@@ -14,8 +14,7 @@
 ---@field reverse boolean?
 ---@field root TreeNode
 ---@field add fun(self: Tree, value: any)
----@field traverse fun(self: Tree, sink: (fun(value: any): boolean), limit: number?)
-
+---@field traverse fun(self: Tree, callback: (fun(value: any): boolean), limit: number?): number
 
 ---@class Tree_MT : Tree
 local Tree_MT = {}
@@ -38,22 +37,20 @@ function Tree_MT.create(comparator, reverse)
     return tree_root --[[@as Tree]]
 end
 
----@value any
+---@param value any
 function Tree_MT:add(value)
     assert(value)
-    ---@cast self Tree
     self:add_node(self.root, value)
 end
 
 ---@param node TreeNode
----@value any
+---@param value any
 function Tree_MT:add_node(node, value)
     if not node.value then
         node.value = value
         return
     end
 
-    ---@cast self Tree
     local result = self.comparator(value, node.value)
     if self.reverse then result = -result end
 
@@ -78,9 +75,9 @@ end
 
 ---@param callback fun(value: any): boolean
 ---@param limit number?
+---@return number
 function Tree_MT:traverse(callback, limit)
     limit = limit or -1
-    ---@cast self Tree
     return self:traverse_tree(self.root, callback, limit)
 end
 

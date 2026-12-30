@@ -5,7 +5,8 @@
 local const = require('lib.constants')
 
 ---@class tt.Mod
----@field other_mods table<string, string>
+---@field other_mods table<string, string>?
+---@field remote_apis table<string, string>
 ---@field settings ff2.ModSettings
 ---@field TrainTracker tt.TrainTracker
 ---@field Console tt.Console

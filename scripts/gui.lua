@@ -221,7 +221,6 @@ function Gui.onTabChanged(event, gui)
     local entity_type = tab.tab.tags.entity_type
     ---@cast entity_type string
 
-    ---@type tt.PlayerStorage
     local player_data = Player.pdata(gui.player_index) --[[@as tt.PlayerStorage]]
     -- player_data.tab always holds the current entity type
     player_data.tab = entity_type
@@ -404,11 +403,10 @@ end
 function Gui.guiUpdater(gui)
     local player_data = Player.pdata(gui.player_index) --[[@as tt.PlayerStorage]]
     if not player_data then return false end
-    ---@type tt.GuiPane?
+
     local gui_pane = Gui.gui_panes[player_data.tab]
     if not gui_pane then return false end
 
-    ---@type tt.TabState
     local tab_state = assert(player_data.tab_state[player_data.tab])
 
     -- update shared fields
@@ -428,7 +426,6 @@ function Gui.guiUpdater(gui)
 
     tab_state.tab_index = tab_state.tab_index or 1
 
-    ---@type LuaGuiElement
     local main_tab = assert(gui:findElement('main_tab'))
     if not main_tab.selected_tab_index then
         main_tab.selected_tab_index = tab_state.tab_index

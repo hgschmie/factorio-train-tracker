@@ -15,13 +15,14 @@ local Event = require('stdlib.event.event')
 ---@field train LuaTrain
 ---@field old_train_id_1 integer
 ---@field old_surface_index integer
----@field teleported LuaEntity
+---@field teleporter LuaEntity
 
 ---@class SETeleportFinishedEvent : EventData
 ---@field train LuaTrain
 ---@field old_train_id_1 integer
 ---@field old_surface_index integer
----@field teleported LuaEntity
+---@field teleporter LuaEntity
+---@field stranded LuaTrain?
 
 -- Starts space elevator teleport operation.
 --

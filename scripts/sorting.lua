@@ -11,12 +11,13 @@ local Tree = require('scripts.tree')
 
 local FREIGHT_COLUMN_COUNT = 8
 
+---@class tt.SortColumnMap
+---@field [tt.SortColumn] tt.SortColumn
+
 ---@class tt.Sorting
----@field keys string[]
----@field sorting table<string, tt.SortColumn>
----@field tab_info table<tt.SortColumn?, tt.TabInfo>
----@field alignment table<tt.SortColumn, string>
----@field tooltip table<tt.SortColumn, string>
+---@field keys tt.SortColumn[]
+---@field sorting tt.SortColumnMap
+---@field tab_info table<tt.SortColumn, tt.TabInfo>
 local Sorting = {
     ---@enum tt.SortColumn
     keys = {
@@ -39,10 +40,10 @@ local Sorting = {
 }
 
 for _, key in pairs(Sorting.keys) do
-    Sorting.sorting[key] = key --[[@as tt.SortColumn ]]
+    Sorting.sorting[key] = key
 end
 
----@alias tt.Formatter fun(train_info: tt.TrainInfo, entity_type: string, parent: LuaGuiElement, name: string): string|LocalisedString|nil
+---@alias tt.Formatter fun(train_info: tt.TrainInfo, entity_type: string, parent: LuaGuiElement, name: string): LocalisedString?
 
 ---@class tt.TabInfo
 ---@field comparator (fun(a: tt.TrainInfo, b: tt.TrainInfo): integer)?

@@ -104,7 +104,7 @@ local tab_columns = {
 ---@param gui framework.gui
 ---@param entity_type string
 ---@param tab_name string
----@return framework.gui.element_definition
+---@return framework.gui.tab_element_definition
 local function get_gui_pane(gui, entity_type, tab_name)
     local gui_events = gui.gui_events
     local tab_prefix = entity_type .. '_' .. tab_name
@@ -169,7 +169,7 @@ local function create_gui_pane(entity_type)
     local gui_pane = {
         init = function()
             return {
-                sort = assert(Sorting.sorting.train_id),
+                sort = Sorting.sorting.train_id,
                 sort_mode = {},
                 limit = const.limit_dropdown.all,
                 filter = const.filter_dropdown.id,
@@ -362,7 +362,6 @@ local function create_gui_pane(entity_type)
                     else
                         local tags = tab_info.tags and tab_info.tags(gui, train_info) or nil
 
-                        ---@type LuaGuiElement
                         local child = train_table.add {
                             type = 'label',
                             name = name,

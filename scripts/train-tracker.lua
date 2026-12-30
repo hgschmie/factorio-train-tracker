@@ -73,7 +73,6 @@ end
 function TrainTracker:getNextStation(train)
     if not train.schedule then return nil end
 
-    ---@type ScheduleRecord[]
     local records = train.schedule.records
     local index = train.schedule.current
     local current_record = records[index]
@@ -118,7 +117,7 @@ end
 ---@param train LuaTrain
 ---@return tt.Freight
 function TrainTracker:getFreightFromTrain(train)
-    ---@type table<string, tt.FreightItem>
+    ---@type tt.Freight
     local freight = {}
 
     for _, item in pairs(train.get_contents()) do

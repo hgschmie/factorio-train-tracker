@@ -9,7 +9,7 @@
 ---@alias tt.Freight table<string, tt.FreightItem>
 
 ---@class tt.TrainInfo
----@field last_state defines.train_state?      Last state seen for the train. Updated continously
+---@field last_state defines.train_state?      Last observed train state
 ---@field last_station LuaEntity?              Last observed stop
 ---@field current_station LuaEntity?           Current train stop
 ---@field current_is_temporary boolean?
@@ -18,7 +18,7 @@
 ---@field next_station (LuaEntity|string)?     Next station anticipated
 ---@field last_tick integer                    Last recorded event tick
 ---@field last_tick_state defines.train_state? Train state when the last event tick was recorded. Different from last_state
----@field total_distance number                Total distance stat (in ticks)
+---@field total_distance number                Total distance travelled in metres
 ---@field total_runtime integer                Total runtime stat (in ticks)
 ---@field total_waittime integer               Total wait time stat (in ticks)
 ---@field signal_waittime integer              Total signal wait time stat (in ticks)
@@ -50,7 +50,7 @@
 
 ---@class tt.GuiPane
 ---@field init fun(): tt.TabState
----@field getGui fun(gui: framework.gui) : framework.gui.element_definition[]
+---@field getGui fun(gui: framework.gui): framework.gui.tab_element_definition[]
 ---@field onSort fun(event: EventData.on_gui_checked_state_changed, gui: framework.gui)
 ---@field onClickEntity fun(event: EventData.on_gui_click, gui: framework.gui)
 ---@field onClickLastStation fun(event: EventData.on_gui_click, gui: framework.gui)

@@ -159,8 +159,7 @@ local function on_configuration_changed()
         ---@cast player_index uint32
         This.Gui.closeGui(player)
 
-        ---@type tt.PlayerStorage?
-        local player_data = Player.pdata(player_index) --[[@as tt.PlayerStorage]]
+        local player_data = Player.pdata(player_index) --[[@as tt.PlayerStorage?]]
         if player_data then
             player_data.tab_state = nil
             player_data.tab = nil
@@ -168,7 +167,7 @@ local function on_configuration_changed()
     end
 end
 
----@params event EventData.on_player_joined
+---@param event EventData.on_player_joined_game
 local function on_player_joined(event)
     local player = Player.get(event.player_index)
     if not player then return end
@@ -215,7 +214,7 @@ local function onTick()
     if index and not entities[index] then index = nil end
 
     if process_count > 0 then
-        ---@type tt.TrainInfo
+        ---@type tt.TrainInfo?
         local train_info
         repeat
             index, train_info = next(entities, index)
